@@ -481,6 +481,16 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
   display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(16,42,80,.12)}
 .vid-pill.warn{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;border-color:transparent}
 .vid-pill:active{transform:scale(.96)}
+.review-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.review-head h3{margin:0;flex:1}
+.review-head select{width:auto;min-height:36px;padding:4px 10px;font-size:12.5px;border-radius:10px}
+.review-del{min-height:36px;padding:4px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:#dc2626;font-size:12.5px;font-weight:800}
+.caption-box{border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--panel2));border-radius:16px;padding:13px;margin:14px 0}
+.caption-box-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.caption-box-head b{font-size:13.5px;font-weight:900}
+.caption-box-head .btn{min-height:36px;padding:4px 12px;font-size:12.5px;flex:none}
+.ai-count-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.ai-count-bar span{font-size:13px;font-weight:800;color:var(--muted)}
 .sheet-item video{display:block;width:min(100%,340px);height:auto;margin:0 auto 12px;border-radius:14px;box-shadow:var(--shadow);background:#000}
 </style>
 </head>
@@ -555,30 +565,64 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
       </div>
 
       <div class="tool-panel" data-panel="ai" hidden>
+        <div class="seg seg2" id="ai-mode" style="margin-bottom:14px">
+          <button type="button" data-aimode="smart" aria-pressed="true">تحلیل هوشمند<small>با جمینای (۳ تا ۱۰ اسلاید)</small></button>
+          <button type="button" data-aimode="direct" aria-pressed="false">جایگذاری مستقیم<small>آفلاین و دقیق بدون تغییر متن</small></button>
+        </div>
         <label class="f"><span>تمپلت کاروسل</span>
           <select id="ai-template"></select></label>
-        <label class="f"><span>متن خبر یا مقاله</span>
-          <textarea id="ai-text" rows="7" placeholder="متن خبر رو اینجا بچسبون..."></textarea></label>
+        <label class="f"><span id="ai-text-label">متن خبر، مقاله یا دستور ساخت کاروسل</span>
+          <textarea id="ai-text" rows="7" placeholder="متن خبر رو اینجا بچسبون... (اگه توی متن بگی مثلا «۸ اسلاید بساز»، طبق همون می‌سازه)"></textarea></label>
         <div class="ai-media-box">
           <label class="filebtn" for="ai-media-input" style="min-height:44px;font-size:13.5px">افزودن عکس یا ویدیو برای این خبر (اختیاری)</label>
           <input type="file" id="ai-media-input" accept="image/*,video/*" multiple hidden>
           <div class="ai-media-strip" id="ai-media-list" hidden></div>
           <p class="hint" style="margin-top:8px;font-size:12px">می‌تونی یه دونه یا چند تا عکس/ویدیو انتخاب کنی؛ موقع ساخت کاروسل به ترتیب و با تطبیق خودکار ابعاد روی اسلایدها می‌شینن (توی مرحله بازبینی هم برای هر اسلاید جدا قابل تغییرن).</p>
         </div>
-        <label class="f"><span>کلید API جمینای</span>
-          <input type="password" id="ai-key" autocomplete="off" dir="ltr" placeholder="AIza..."></label>
-        <p class="hint" style="margin-bottom:12px">کلید فقط تو مرورگر خودت ذخیره می‌شه و فقط برای فراخوانی API گوگل استفاده می‌شه.</p>
-        <div class="btnrow">
-          <button type="button" class="btn primary" id="ai-analyze">تحلیل کن</button>
-          <button type="button" class="btn" id="ai-delkey">حذف کلید</button>
+        <div id="ai-smart-opts">
+          <label class="f"><span>تعداد اسلایدها</span>
+            <select id="ai-count">
+              <option value="auto" selected>خودکار بر اساس متن و دستور داخل متن (۳ تا ۱۰ اسلاید)</option>
+              <option value="3">۳ اسلاید</option>
+              <option value="4">۴ اسلاید</option>
+              <option value="5">۵ اسلاید</option>
+              <option value="6">۶ اسلاید</option>
+              <option value="7">۷ اسلاید</option>
+              <option value="8">۸ اسلاید</option>
+              <option value="9">۹ اسلاید</option>
+              <option value="10">۱۰ اسلاید</option>
+            </select></label>
+          <label class="f"><span>کلید API جمینای</span>
+            <input type="password" id="ai-key" autocomplete="off" dir="ltr" placeholder="AIza..."></label>
+          <p class="hint" style="margin-bottom:12px">کلید فقط تو مرورگر خودت ذخیره می‌شه و فقط برای فراخوانی API گوگل استفاده می‌شه.</p>
+          <div class="btnrow">
+            <button type="button" class="btn primary" id="ai-analyze">تحلیل کن</button>
+            <button type="button" class="btn" id="ai-delkey">حذف کلید</button>
+          </div>
+        </div>
+        <div id="ai-direct-opts" hidden>
+          <label class="toggle-row"><span>حذف خودکار ایموجی‌ها از روی اسلاید</span><input type="checkbox" id="direct-strip-emoji"></label>
+          <label class="toggle-row"><span>افزودن اسلاید پایانی «اینو سیو کن»</span><input type="checkbox" id="direct-add-cta"></label>
+          <button type="button" class="btn primary" id="ai-direct-parse" style="width:100%;min-height:52px;margin-top:6px">چیدمان مستقیم در اسلایدها (آنی و بدون API)</button>
         </div>
         <p class="ai-status" id="ai-status" role="status"></p>
         <div id="ai-review" hidden>
           <label class="f" style="margin-top:16px"><span>تیتر کلی کاروسل</span>
             <input type="text" id="ai-title" maxlength="90"></label>
-          <p class="hint">پیشنهاد رو بازبینی و ویرایش کن؛ «را»های متن با رنگ قرمز مشخص شدن تا اصلاحشون کنی. بعد دکمه بساز رو بزن.</p>
+          <div class="caption-box" id="ai-caption-box" hidden>
+            <div class="caption-box-head">
+              <b>کپشن جداشده از متن</b>
+              <button type="button" class="btn" id="ai-copy-caption">کپی کپشن</button>
+            </div>
+            <textarea id="ai-caption" rows="4" aria-label="متن کپشن"></textarea>
+          </div>
+          <p class="hint">اسلایدها رو بازبینی و ویرایش کن؛ «را»های متن با رنگ قرمز مشخص شدن. می‌تونی تا ۱۰ اسلاید کم یا زیاد کنی.</p>
           <div id="ai-slides"></div>
-          <button type="button" class="btn primary" id="ai-build" style="width:100%;margin-top:16px;min-height:54px">بساز</button>
+          <div class="ai-count-bar">
+            <span id="ai-count-label"></span>
+            <button type="button" class="btn" id="ai-add-slide" style="flex:0 0 auto;min-height:42px;padding:6px 14px">+ افزودن اسلاید</button>
+          </div>
+          <button type="button" class="btn primary" id="ai-build" style="width:100%;margin-top:14px;min-height:54px">بساز</button>
         </div>
       </div>
 
@@ -4404,6 +4448,105 @@ function drawIconPreviews(){
     if(icon) drawIconAt(cctx,icon,state.iconStyle,80,80,104,state.iconStyle==="3d"?38:20,1);
   });
 }
+function setAiMode(mode){
+  aiMode = (mode === "direct") ? "direct" : "smart";
+  document.querySelectorAll("#ai-mode button").forEach(function(b){
+    b.setAttribute("aria-pressed", b.dataset.aimode === aiMode ? "true" : "false");
+  });
+  var smartBox = $("ai-smart-opts");
+  var directBox = $("ai-direct-opts");
+  var lbl = $("ai-text-label");
+  var ta = $("ai-text");
+  if(smartBox) smartBox.hidden = (aiMode !== "smart");
+  if(directBox) directBox.hidden = (aiMode !== "direct");
+  if(lbl){
+    lbl.textContent = aiMode === "direct"
+      ? "متن اسلایدبندی‌شده (عیناً در اسلایدها جایگذاری می‌شه)"
+      : "متن خبر، مقاله یا دستور ساخت کاروسل";
+  }
+  if(ta){
+    ta.placeholder = aiMode === "direct"
+      ? "اسلاید ۱: ...\nاسلاید ۲: ...\n(اگه آخر متن «پیشنهاد متن کپشن:» باشه، جدا می‌شه و اسلاید نمی‌شه)"
+      : "متن خبر رو اینجا بچسبون... (اگه توی متن بگی مثلا «۸ اسلاید بساز»، طبق همون می‌سازه)";
+  }
+}
+if($("ai-mode")){
+  $("ai-mode").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-aimode]");
+    if(b) setAiMode(b.dataset.aimode);
+  });
+}
+if($("ai-direct-parse")){
+  $("ai-direct-parse").addEventListener("click", function(){
+    var text = $("ai-text").value.trim();
+    if(!text){
+      setAiStatus("اول متن اسلایدها رو اینجا بچسبون.", "err");
+      return;
+    }
+    try{
+      aiProposal = parseDirectSlides(text, {
+        stripEmoji: !!($("direct-strip-emoji") && $("direct-strip-emoji").checked),
+        addCta: !!($("direct-add-cta") && $("direct-add-cta").checked)
+      });
+      renderReview();
+      var msg = faNum(aiProposal.slides.length) + " اسلاید دقیقاً از متنت آماده شد";
+      if(aiProposal.caption) msg += " + کپشن جدا شد";
+      if(aiProposal.truncated) msg += " (سقف ۱۰ اسلاید اعمال شد)";
+      setAiStatus(msg + "؛ بازبینی کن و بساز رو بزن.", "ok");
+    } catch(err){
+      setAiStatus("متن قابل تفکیک نبود؛ لطفاً اسلایدها رو بررسی کن.", "err");
+    }
+  });
+}
+if($("ai-caption")){
+  $("ai-caption").addEventListener("input", function(e){
+    if(aiProposal) aiProposal.caption = e.target.value;
+  });
+}
+if($("ai-copy-caption")){
+  $("ai-copy-caption").addEventListener("click", function(){
+    var txt = ($("ai-caption") && $("ai-caption").value || "").trim();
+    if(!txt) return;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){
+        showToast("کپشن کپی شد");
+      }).catch(function(){
+        $("ai-caption").select(); document.execCommand("copy"); showToast("کپشن کپی شد");
+      });
+    } else {
+      $("ai-caption").select(); document.execCommand("copy"); showToast("کپشن کپی شد");
+    }
+  });
+}
+if($("ai-add-slide")){
+  $("ai-add-slide").addEventListener("click", function(){
+    if(!aiProposal || !Array.isArray(aiProposal.slides)) return;
+    if(aiProposal.slides.length >= AI_MAX_SLIDES){
+      showToast("حداکثر "+faNum(AI_MAX_SLIDES)+" اسلاید مجازه");
+      return;
+    }
+    aiProposal.slides.push({
+      kind: "main",
+      kicker: "",
+      title: "",
+      body: "",
+      media: null,
+      visual: {
+        type: "symbolic-object",
+        heroMode: "symbol",
+        symbol: "لامپ",
+        keyword: "",
+        badge: "",
+        imageQuery: "",
+        accent: "#FF5A1F",
+        layout: ""
+      }
+    });
+    renderReview();
+    showToast("اسلاید جدید اضافه شد");
+  });
+}
+
 ICONS.forEach(function(icon){
   var b=document.createElement("button");
   b.type="button"; b.className="icon-btn";
@@ -5241,31 +5384,41 @@ document.querySelectorAll("[data-dl]").forEach(function(b){
 });
 
 /* ---------- smart analysis (Gemini, user's own key) ---------- */
-var AI_PROMPT = `تو یک تحلیل‌گر محتوای اینستاگرام برای پیج «الفبای هوش مصنوعی» هستی. متن خبر زیر را بخوان و آن را به یک کاروسل ۶ اسلایده تبدیل کن.
-قوانین متن: متن بدنه کاملا محاوره‌ای باشد؛ فعل‌ها و ضمیرهای محاوره‌ای؛ به‌هیچ‌وجه از «را» استفاده نکن (به‌جایش «رو» بگو). بدون ایموجی، بدون خط تیره، فقط نقطه‌گذاری فارسی. هر اسلاید یک نکته واقعی و قابل‌استفاده از متن خبر بگوید؛ چیزی از خودت اضافه نکن؛ اگر متن خبر اسم شرکت یا عددی نگفته، تو هم نگو. تیتر اسلاید ۱ می‌تواند رسمی باشد؛ بقیه متن‌ها محاوره‌ای.
+var AI_MAX_SLIDES = 10;
+var aiMode = "smart";
+function buildAiPrompt(userText, reqCount){
+  var countRule;
+  if(reqCount && reqCount !== "auto"){
+    var n = Math.max(3, Math.min(AI_MAX_SLIDES, parseInt(reqCount, 10) || 6));
+    countRule = "تعداد اسلایدها دقیقاً " + n + " اسلاید باشد (از ۱ تا " + n + ").";
+  } else {
+    countRule = "تعداد اسلایدها پویا و هوشمندانه بین ۳ تا حداکثر ۱۰ اسلاید باشد: اگر در متن ورودی به تعداد خاصی اشاره شده (مثلاً «۸ اسلاید» یا «۴ اسلاید») یا متن از قبل اسلایدبندی شده، دقیقاً همان تعداد (حداکثر ۱۰ اسلاید) را حفظ کن؛ در غیر این صورت متناسب با کوتاهی یا بلندی متن و تعداد نکته‌های واقعی، تعداد مناسب (۳ تا ۵ برای متن کوتاه، ۶ تا ۷ برای متوسط، ۸ تا ۱۰ برای متن مفصل) انتخاب کن. هیچ‌وقت بیشتر از ۱۰ اسلاید نساز.";
+  }
+  return `تو یک تحلیل‌گر محتوای اینستاگرام برای پیج «الفبای هوش مصنوعی» هستی. متن زیر را بخوان و آن را به یک کاروسل اینستاگرام تبدیل کن.
+قانون تعداد اسلاید: ` + countRule + `
+قانون حفظ ساختار آماده: اگر متن ورودی خودش از قبل اسلایدبندی‌شده است (مثلاً با «اسلاید ۱»، «اسلاید ۲» و...)، محتوای هر اسلاید را دقیقاً به همان اسلاید منتقل کن و چیز اضافی از خودت نساز؛ و اگر انتهای متن بخش «کپشن» یا «پیشنهاد متن کپشن» دارد، آن را اسلاید نکن بلکه در فیلد "caption" بگذار.
+قوانین متن (برای متن‌های خام خبری که اسلایدبندی نشده‌اند): متن بدنه کاملا محاوره‌ای باشد؛ فعل‌ها و ضمیرهای محاوره‌ای؛ به‌هیچ‌وجه از «را» استفاده نکن (به‌جایش «رو» بگو). بدون ایموجی، بدون خط تیره، فقط نقطه‌گذاری فارسی. هر اسلاید یک نکته واقعی و قابل‌استفاده از متن خبر بگوید؛ چیزی از خودت اضافه نکن؛ اگر متن خبر اسم شرکت یا عددی نگفته، تو هم نگو. تیتر اسلاید ۱ می‌تواند رسمی باشد؛ بقیه متن‌ها محاوره‌ای.
 تشخیص موضوع اصلی (subject):
-- اگر خبر درباره یک شخصیت واقعی است (مثل سم آلتمن، داریو آمودی، ایلان ماسک، جنسن هوانگ، مارک زاکربرگ و...): type را "person" بگذار، nameFa نام فارسی، nameEn نام دقیق انگلیسی در ویکی‌پدیا، و برای هر اسلاید (۱ تا ۵) یک imageQuery انگلیسی متفاوت و مرتبط با آن شخص یا بخش خبر بنویس تا تصاویر متنوعی از آن شخص و موضوع روی اسلایدها قرار بگیرد.
+- اگر خبر درباره یک شخصیت واقعی است (مثل سم آلتمن، داریو آمودی، ایلان ماسک، جنسن هوانگ، مارک زاکربرگ و...): type را "person" بگذار، nameFa نام فارسی، nameEn نام دقیق انگلیسی در ویکی‌پدیا، و برای هر اسلاید یک imageQuery انگلیسی متفاوت و مرتبط با آن شخص یا بخش خبر بنویس تا تصاویر متنوعی از آن شخص و موضوع روی اسلایدها قرار بگیرد.
 - اگر خبر درباره یک کمپانی، برند یا پلتفرم است (مثل OpenAI، Anthropic، Google، Canva، Meta، Nvidia، Apple، DeepSeek، xAI، Claude، Gemini، ChatGPT، Microsoft و...): type را "company" بگذار، nameFa نام فارسی، nameEn نام انگلیسی، و brandSlug را شناسه دقیق آن (از این لیست یا اسلاگ انگلیسی برند: canva, chatgpt, claude, gemini, copilot, deepseek, grok, perplexity, meta, midjourney, runway, kimi, qwen, openai, anthropic, google, apple, nvidia, microsoft, tesla, youtube, instagram, x, telegram, amazon).
 - اگر خبر درباره یک مفهوم یا موضوع کلی است: type را "concept" بگذار و برای هر اسلاید heroMode را "symbol" قرار بده.
 - فیلد bgWord یک کلمه یا عدد کوتاه پس‌زمینه (مثل GPT-5 یا 2026 یا AI یا حرف اول برند) باشد.
 مفهوم بصری و عنصر پویا برای هر اسلاید: برای هر اسلاید طبق متن همان اسلاید یک عنصر و نماد متفاوت و مرتبط انتخاب کن (تکراری نباشد). برای symbol از این نمادها استفاده کن: چشم، قفل، کلید، ذره‌بین، دوربین دوچشمی، سپر، زنجیر، هدف، هشدار، برق، نمودار، موبایل، کامپیوتر، تراشه، مغز، موشک، میکروفون، دوربین، کد، ترازو، آتش، لامپ، بلندگو، جام، همکاری، ابر، باتری، جهان، پول، ساعت، کتاب، سند، پرچم، کیف پول، تاج، ماگ، بوک‌مارک، چت‌جی‌پی‌تی، کلاد، جمینای، کنوا، دیپ‌سیک، گراک، پرپلکسیتی، متا ای‌آی، میدجرنی، کوپایلت.
 برای هر اسلاید فیلد keyword (مهم‌ترین یک کلمه از تیتر همان اسلاید) و badge (برچسب کوتاه ۲ تا ۳ کلمه‌ای مرتبط با همان اسلاید برای روبان/کارت/قرص) بده.
-ساختار کاروسل: اسلاید ۱ تیتر خبر (بدون متن بدنه)؛ اسلاید ۲ تا ۵ تیتر + متن بدنه (هر کدام یک نکته)؛ اسلاید ۶ تیتر «اینو سیو کن» و متن بدنه «الفبای هوش مصنوعی» و «@aialphabet.ir».
+ساختار اسلایدها: اسلاید اول kind="title" (تیتر خبر و در صورت وجود زیرتیتر در body)؛ اسلایدهای میانی kind="main" (تیتر + متن بدنه)؛ اسلاید آخر اگر متن ورودی فراخوان دارد همان را با kind="cta" بگذار، و در غیر این صورت برای خبرهای خام اسلاید آخر را با kind="cta" و تیتر «اینو سیو کن» و متن «الفبای هوش مصنوعی\n@aialphabet.ir» بساز.
 خروجی فقط JSON خام باشد، بدون هیچ متن اضافه و بدون کدبلاک. ساختار دقیق:
 {
   "title": "تیتر کلی کاروسل",
+  "caption": "",
   "subject": {"type": "person", "nameFa": "...", "nameEn": "...", "brandSlug": "", "bgWord": "AI"},
   "slides": [
-    {"n": 1, "kind": "title", "title": "...", "body": "", "visual": {"type": "giant-type", "heroMode": "photo", "symbol": "...", "keyword": "...", "badge": "...", "imageQuery": "...", "accent": "#FF5A1F", "layout": "..."}},
-    {"n": 2, "kind": "main", "title": "...", "body": "...", "visual": {"type": "symbolic-object", "heroMode": "photo", "symbol": "...", "keyword": "...", "badge": "...", "imageQuery": "...", "accent": "#FF5A1F", "layout": "..."}},
-    {"n": 3, "kind": "main", "title": "...", "body": "...", "visual": {"type": "selective-color", "heroMode": "photo", "symbol": "...", "keyword": "...", "badge": "...", "imageQuery": "...", "accent": "#FF5A1F", "layout": "..."}},
-    {"n": 4, "kind": "main", "title": "...", "body": "...", "visual": {"type": "torn-paper", "heroMode": "photo", "symbol": "...", "keyword": "...", "badge": "...", "imageQuery": "...", "accent": "#FF5A1F", "layout": "..."}},
-    {"n": 5, "kind": "main", "title": "...", "body": "...", "visual": {"type": "symbolic-object", "heroMode": "photo", "symbol": "...", "keyword": "...", "badge": "...", "imageQuery": "...", "accent": "#FF5A1F", "layout": "..."}},
-    {"n": 6, "kind": "cta", "title": "اینو سیو کن", "body": "الفبای هوش مصنوعی\\n@aialphabet.ir", "visual": {"type": "icon", "heroMode": "symbol", "symbol": "بوک‌مارک", "keyword": "سیو", "badge": "ذخیره کن", "imageQuery": "", "accent": "#FF5A1F", "layout": "..."}}
+    {"n": 1, "kind": "title", "kicker": "", "title": "...", "body": "", "visual": {"type": "giant-type", "heroMode": "photo", "symbol": "...", "keyword": "...", "badge": "...", "imageQuery": "...", "accent": "#FF5A1F", "layout": "..."}},
+    {"n": 2, "kind": "main", "kicker": "", "title": "...", "body": "...", "visual": {"type": "symbolic-object", "heroMode": "photo", "symbol": "...", "keyword": "...", "badge": "...", "imageQuery": "...", "accent": "#FF5A1F", "layout": "..."}}
   ]
 }
-متن خبر:
-`;
+متن ورودی:
+` + userText;
+}
 var AI_KEY_STORE="instasho_gemini_key";
 var AI_MODEL="gemini-3-flash-preview";
 var aiProposal=null;
@@ -5414,47 +5567,257 @@ function normalizeProposal(obj){
   if(!obj || !Array.isArray(obj.slides) || !obj.slides.length){
     throw new Error("bad-structure");
   }
-  var kinds=["title","main","main","main","main","cta"];
-  var slides=obj.slides.slice(0,6);
-  while(slides.length<6) slides.push({});
-  var sub=obj.subject||{};
-  var allText=(obj.title||"")+" "+slides.map(function(x){return (x&&x.title||"")+" "+(x&&x.body||"");}).join(" ");
-  var detectedBrand=matchKnownBrand(sub.brandSlug||sub.nameEn||sub.nameFa||allText);
-  var subType=["person","company","concept"].indexOf(sub.type)!==-1 ? sub.type : (detectedBrand ? "company" : "concept");
-  var subject={
-    type:subType,
-    nameFa:String(sub.nameFa||(detectedBrand?detectedBrand.fa:"")).trim(),
-    nameEn:String(sub.nameEn||(detectedBrand?detectedBrand.en:"")).trim(),
-    brandSlug:String(sub.brandSlug||(detectedBrand?(detectedBrand.icon||detectedBrand.slug):"")).trim().toLowerCase(),
-    bgWord:String(sub.bgWord||"").trim()
+  var rawSlides = obj.slides.filter(function(x){ return x && typeof x === "object"; });
+  if(!rawSlides.length) throw new Error("bad-structure");
+  var truncated = rawSlides.length > AI_MAX_SLIDES;
+  var slides = rawSlides.slice(0, AI_MAX_SLIDES);
+  var sub = obj.subject || {};
+  var allText = (obj.title || "") + " " + slides.map(function(x){ return (x && x.title || "") + " " + (x && x.body || ""); }).join(" ");
+  var detectedBrand = matchKnownBrand(sub.brandSlug || sub.nameEn || sub.nameFa || allText);
+  var subType = ["person","company","concept"].indexOf(sub.type) !== -1 ? sub.type : (detectedBrand ? "company" : "concept");
+  var subject = {
+    type: subType,
+    nameFa: String(sub.nameFa || (detectedBrand ? detectedBrand.fa : "")).trim(),
+    nameEn: String(sub.nameEn || (detectedBrand ? detectedBrand.en : "")).trim(),
+    brandSlug: String(sub.brandSlug || (detectedBrand ? (detectedBrand.icon || detectedBrand.slug) : "")).trim().toLowerCase(),
+    bgWord: String(sub.bgWord || "").trim()
   };
-  slides=slides.map(function(s,i){
-    s=s||{};
-    var v=s.visual||{};
-    var kind=["title","main","cta"].indexOf(s.kind)!==-1 ? s.kind : kinds[i];
-    var type=VISUAL_TYPES.some(function(t){return t[0]===v.type;}) ? v.type : "symbolic-object";
-    var titleStr=String(s.title||"");
-    var bodyStr=String(s.body||"");
-    var sym=String(v.symbol||"").trim() || inferSymbolFromText(titleStr,bodyStr,kind);
-    var defaultHero = kind==="cta" ? "symbol" : (subject.type==="person" ? "photo" : (subject.type==="company" ? "logo" : "symbol"));
-    var hMode = ["photo","logo","symbol"].indexOf(v.heroMode)!==-1 ? v.heroMode : defaultHero;
+  var defaultVisualCycle = ["giant-type","symbolic-object","selective-color","torn-paper","symbolic-object","selective-color","torn-paper","symbolic-object","selective-color","icon"];
+  var total = slides.length;
+  slides = slides.map(function(s, i){
+    s = s || {};
+    var v = s.visual || {};
+    var titleStr = String(s.title || "").trim();
+    var bodyStr = String(s.body || "").trim();
+    var kickerStr = String(s.kicker || "").trim();
+    var isLikelyCta = (i === total - 1 && total > 1 && /سیو|ذخیره|بفرست|فراخوان|کامنت|فالو|cta/i.test(titleStr + " " + bodyStr + " " + kickerStr));
+    var fallbackKind = i === 0 ? "title" : (isLikelyCta ? "cta" : "main");
+    var kind = ["title","main","cta"].indexOf(s.kind) !== -1 ? s.kind : fallbackKind;
+    var fallbackType = kind === "cta" ? "icon" : (defaultVisualCycle[i % defaultVisualCycle.length] || "symbolic-object");
+    var type = VISUAL_TYPES.some(function(t){ return t[0] === v.type; }) ? v.type : fallbackType;
+    var sym = String(v.symbol || "").trim() || inferSymbolFromText(titleStr, bodyStr, kind);
+    var defaultHero = kind === "cta" ? "symbol" : (subject.type === "person" ? "photo" : (subject.type === "company" ? "logo" : "symbol"));
+    var hMode = ["photo","logo","symbol"].indexOf(v.heroMode) !== -1 ? v.heroMode : defaultHero;
     return {
-      kind:kind,
-      title:titleStr,
-      body:bodyStr,
-      visual:{
-        type:type,
-        heroMode:hMode,
-        symbol:sym,
-        keyword:String(v.keyword||"").trim(),
-        badge:String(v.badge||"").trim(),
-        imageQuery:String(v.imageQuery||"").trim(),
-        accent:validAccent(v.accent),
-        layout:String(v.layout||"")
+      kind: kind,
+      kicker: kickerStr,
+      title: titleStr,
+      body: bodyStr,
+      media: s.media || null,
+      visual: {
+        type: type,
+        heroMode: hMode,
+        symbol: sym,
+        keyword: String(v.keyword || "").trim(),
+        badge: String(v.badge || kickerStr || "").trim(),
+        imageQuery: String(v.imageQuery || "").trim(),
+        accent: validAccent(v.accent),
+        layout: String(v.layout || "")
       }
     };
   });
-  return {title:String(obj.title||slides[0].title||"کاروسل هوشمند"), subject:subject, slides:slides};
+  return {
+    title: String(obj.title || (slides[0] && slides[0].title) || "کاروسل هوشمند").trim(),
+    caption: String(obj.caption || "").trim(),
+    subject: subject,
+    slides: slides,
+    truncated: truncated
+  };
+}
+
+function stripEmojisText(str){
+  return String(str || "")
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0E}\u{FE0F}\u{200D}]/gu, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/ ?\n ?/g, "\n")
+    .trim();
+}
+function cleanMdTokens(str){
+  return String(str || "")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/__([^_]+)__/g, "$1")
+    .replace(/^#{1,4}\s+/gm, "")
+    .trim();
+}
+function parseDirectSlides(rawText, opts){
+  opts = opts || {};
+  var text = String(rawText || "").replace(/\r\n?/g, "\n").trim();
+  if(!text) throw new Error("empty");
+
+  // 1. Extract caption section at the end if present
+  var caption = "";
+  var capRe = /(?:^|\n)\s*(?:[*_#•\-\s\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]*)(?:پیشنهاد\s+متن\s+کپشن|پیشنهاد\s+کپشن|متن\s+کپشن|کپشن\s+پیشنهادی|کپشن\s+پست|کپشن|caption)\s*[:：\-–—]?\s*/iu;
+  var capMatch = capRe.exec(text);
+  if(capMatch){
+    caption = cleanMdTokens(text.slice(capMatch.index + capMatch[0].length)).trim();
+    text = text.slice(0, capMatch.index).trim();
+  }
+
+  // 2. Split into slide blocks
+  var slideHeaderRe = /(?:^|\n)\s*(?:[*_#•\-\s\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]*)(?:اسلاید|صفحه|پست|slide)\s*(?:شماره\s*)?(?:[۰-۹٠-٩0-9]+|اول|دوم|سوم|چهارم|پنجم|ششم|هفتم|هشتم|نهم|دهم|آخر)\b/giu;
+  var starts = [];
+  var m;
+  while((m = slideHeaderRe.exec(text)) !== null){
+    starts.push(m.index + (m[0].charAt(0) === "\n" ? 1 : 0));
+  }
+  var blocks = [];
+  if(starts.length >= 1){
+    for(var i = 0; i < starts.length; i++){
+      var endPos = (i + 1 < starts.length) ? starts[i + 1] : text.length;
+      var chunk = text.slice(starts[i], endPos).trim();
+      if(chunk) blocks.push(chunk);
+    }
+  } else if(/\n\s*[-–—*=]{3,}\s*\n/.test(text)){
+    blocks = text.split(/\n\s*[-–—*=]{3,}\s*\n/).map(function(b){ return b.trim(); }).filter(Boolean);
+  } else {
+    var paras = text.split(/\n\s*\n+/).map(function(b){ return b.trim(); }).filter(Boolean);
+    blocks = paras.length >= 2 ? paras : [text];
+  }
+
+  var truncated = blocks.length > AI_MAX_SLIDES;
+  blocks = blocks.slice(0, AI_MAX_SLIDES);
+
+  var parsedSlides = blocks.map(function(block, idx){
+    var cleanBlock = cleanMdTokens(block);
+    var lines = cleanBlock.split("\n").map(function(l){ return l.trim(); }).filter(Boolean);
+    var first = lines[0] || "";
+    var restLines = lines.slice(1);
+    var kicker = "";
+    var title = "";
+    var bodyParts = [];
+
+    // Strip leading "اسلاید ۱" etc.
+    var leadRe = /^(?:اسلاید|صفحه|پست|slide)\s*(?:شماره\s*)?(?:[۰-۹٠-٩0-9]+|اول|دوم|سوم|چهارم|پنجم|ششم|هفتم|هشتم|نهم|دهم|آخر)\s*[:：\-–—.]?\s*/iu;
+    var afterLead = first.replace(leadRe, "").trim();
+
+    // Extract optional parenthetical kicker like (کاور – قلاب) or (امکانات متنی و فایلی)
+    var parenMatch = afterLead.match(/^[\(（«\[]([^\)）»\]]+)[\)）»\]]\s*[:：\-–—]?\s*/);
+    if(parenMatch){
+      var rawK = parenMatch[1].trim();
+      afterLead = afterLead.slice(parenMatch[0].length).trim();
+      if(!/^(?:کاور|قلاب|کاور\s*[–\-—،,]\s*قلاب|اسلاید\s*اول|شروع|پایان|جمع‌بندی\s*و\s*دعوت\s*به\s*اقدام)$/i.test(rawK)){
+        kicker = rawK;
+      }
+    }
+
+    // Check if inline subtitle marker exists on the same line
+    var subRe = /(?:^|\s)(?:زیر\s*تیتر|توضیح\s*کوتاه|سابتایتل|subtitle)\s*[:：]\s*/iu;
+    var subMatch = subRe.exec(afterLead);
+    if(subMatch){
+      var beforeSub = afterLead.slice(0, subMatch.index).trim();
+      var afterSub = afterLead.slice(subMatch.index + subMatch[0].length).trim();
+      afterLead = beforeSub;
+      if(afterSub) bodyParts.push(afterSub);
+    }
+
+    // Strip title label prefix like "تیتر بزرگ:" or "تیتر:" or "عنوان:"
+    var titleLblRe = /^(?:تیتر\s*بزرگ|تیتر\s*اصلی|تیتر\s*کوتاه|تیتر|عنوان|سرتیتر|title)\s*[:：]\s*/iu;
+    if(titleLblRe.test(afterLead)){
+      title = afterLead.replace(titleLblRe, "").trim();
+    } else if(afterLead){
+      title = afterLead;
+    }
+
+    // If title was empty, check next line for title or use first body line
+    if(!title && restLines.length){
+      var nextL = restLines.shift();
+      var subM2 = subRe.exec(nextL);
+      if(subM2){
+        title = nextL.slice(0, subM2.index).replace(titleLblRe, "").trim();
+        var aSub2 = nextL.slice(subM2.index + subM2[0].length).trim();
+        if(aSub2) bodyParts.push(aSub2);
+      } else {
+        title = nextL.replace(titleLblRe, "").trim();
+      }
+    }
+
+    // Handle same-line continuation after a short headline ending with ? / ؟ / ! (+ optional emoji)
+    if(title.length > 46){
+      var splitM = title.match(/^(.{8,58}?[؟?!](?:\s*[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]+)*)\s+(.{18,})$/u);
+      if(splitM){
+        title = splitM[1].trim();
+        bodyParts.unshift(splitM[2].trim());
+      }
+    }
+
+    // Process remaining lines (strip structural labels like زیرتیتر: / متن: / فراخوان (CTA):)
+    restLines.forEach(function(ln){
+      var cleaned = ln
+        .replace(/^(?:زیر\s*تیتر|متن\s*اصلی|متن\s*بدنه|متن|توضیح|بدنه|فراخوان\s*(?:\(\s*CTA\s*\))?|دعوت\s*به\s*اقدام|CTA)\s*[:：]\s*/iu, "")
+        .replace(/^[•\-–—*]\s+/, "")
+        .trim();
+      if(cleaned) bodyParts.push(cleaned);
+    });
+
+    var body = bodyParts.join("\n").trim();
+    if(opts.stripEmoji){
+      title = stripEmojisText(title);
+      body = stripEmojisText(body);
+      kicker = stripEmojisText(kicker);
+    }
+
+    var isLast = idx === blocks.length - 1;
+    var isCta = isLast && blocks.length > 1 && /فراخوان|cta|سیو|ذخیره|بفرست|کامنت|کپشن|فالو/i.test(block);
+    var kind = idx === 0 ? "title" : (isCta ? "cta" : "main");
+    var sym = inferSymbolFromText(title, body, kind);
+
+    return {
+      kind: kind,
+      kicker: kicker,
+      title: title || ("اسلاید " + faNum(idx + 1)),
+      body: body,
+      visual: {
+        type: idx === 0 ? "giant-type" : (kind === "cta" ? "icon" : "symbolic-object"),
+        heroMode: "symbol",
+        symbol: sym,
+        keyword: "",
+        badge: kicker || (kind === "cta" ? "ذخیره کن" : ""),
+        imageQuery: "",
+        accent: "#FF5A1F",
+        layout: ""
+      }
+    };
+  });
+
+  if(opts.addCta && parsedSlides.length < AI_MAX_SLIDES){
+    var lastSlide = parsedSlides[parsedSlides.length - 1];
+    if(!lastSlide || lastSlide.kind !== "cta"){
+      parsedSlides.push({
+        kind: "cta",
+        kicker: "",
+        title: "اینو سیو کن",
+        body: "الفبای هوش مصنوعی\n@aialphabet.ir",
+        visual: {
+          type: "icon",
+          heroMode: "symbol",
+          symbol: "بوک‌مارک",
+          keyword: "سیو",
+          badge: "ذخیره کن",
+          imageQuery: "",
+          accent: "#FF5A1F",
+          layout: ""
+        }
+      });
+    }
+  }
+
+  var allTxt = parsedSlides.map(function(s){ return s.title + " " + s.body; }).join(" ");
+  var brand = matchKnownBrand(allTxt);
+  var proposal = normalizeProposal({
+    title: parsedSlides[0] ? parsedSlides[0].title : "کاروسل جدید",
+    caption: caption,
+    subject: {
+      type: brand ? "company" : "concept",
+      nameFa: brand ? brand.fa : "",
+      nameEn: brand ? brand.en : "",
+      brandSlug: brand ? (brand.icon || brand.slug) : "",
+      bgWord: "AI"
+    },
+    slides: parsedSlides
+  });
+  proposal.truncated = truncated;
+  proposal.directMode = true;
+  return proposal;
 }
 function loadCorsImage(url){
   return new Promise(function(resolve){
@@ -5657,6 +6020,17 @@ if($("ai-media-input")){
 function renderReview(){
   $("ai-review").hidden=false;
   $("ai-title").value=aiProposal.title;
+  var capBox=$("ai-caption-box");
+  var capIn=$("ai-caption");
+  if(capBox && capIn){
+    if(aiProposal.caption){
+      capBox.hidden=false;
+      capIn.value=aiProposal.caption;
+    } else {
+      capBox.hidden=true;
+      capIn.value="";
+    }
+  }
   if(aiMediaQueue.length && Array.isArray(aiProposal.slides)){
     aiMediaQueue.forEach(function(m,mi){
       if(aiProposal.slides[mi] && !aiProposal.slides[mi].media){
@@ -5664,6 +6038,11 @@ function renderReview(){
       }
     });
   }
+  var countLbl=$("ai-count-label");
+  var addBtn=$("ai-add-slide");
+  if(countLbl) countLbl.textContent="تعداد اسلایدها: "+faNum(aiProposal.slides.length)+" از "+faNum(AI_MAX_SLIDES);
+  if(addBtn) addBtn.disabled=aiProposal.slides.length>=AI_MAX_SLIDES;
+
   var box=$("ai-slides");
   box.innerHTML="";
   if(aiProposal.subject){
@@ -5692,9 +6071,37 @@ function renderReview(){
   aiProposal.slides.forEach(function(s,i){
     var card=document.createElement("div");
     card.className="review-slide";
+    var head=document.createElement("div");
+    head.className="review-head";
     var h=document.createElement("h3");
     h.textContent="اسلاید "+faNum(i+1);
-    card.appendChild(h);
+    head.appendChild(h);
+
+    var kindSel=document.createElement("select");
+    kindSel.setAttribute("aria-label","نوع اسلاید "+faNum(i+1));
+    [["title","کاور"],["main","محتوا"],["cta","فراخوان"]].forEach(function(k){
+      var opt=document.createElement("option"); opt.value=k[0]; opt.textContent=k[1]; kindSel.appendChild(opt);
+    });
+    kindSel.value=s.kind||"main";
+    kindSel.addEventListener("change",function(){ s.kind=kindSel.value; });
+    head.appendChild(kindSel);
+
+    if(aiProposal.slides.length>1){
+      var delBtn=document.createElement("button");
+      delBtn.type="button"; delBtn.className="review-del"; delBtn.textContent="حذف";
+      delBtn.addEventListener("click",function(){
+        aiProposal.slides.splice(i,1);
+        renderReview();
+      });
+      head.appendChild(delBtn);
+    }
+    card.appendChild(head);
+
+    var kickerIn=document.createElement("input");
+    kickerIn.type="text"; kickerIn.value=s.kicker||"";
+    kickerIn.placeholder="اختیاری (مثلاً: امکانات متنی)";
+    kickerIn.addEventListener("input",function(){ s.kicker=kickerIn.value.trim(); });
+    card.appendChild(reviewField("برچسب بالا (اختیاری)",kickerIn));
 
     var titleIn=document.createElement("textarea");
     titleIn.rows=2; titleIn.value=s.title;
@@ -5851,8 +6258,9 @@ $("ai-build").addEventListener("click",function(){
         sl.heroMode="symbol";
         sl.brandLabel=(s.visual && s.visual.badge) || sub.nameFa || "";
       }
-      if(sub.nameFa) sl.kicker=sub.nameFa;
+      if(s.kicker) sl.kicker=s.kicker; else if(sub.nameFa) sl.kicker=sub.nameFa;
     } else if(s.kind==="main"){
+      if(s.kicker) sl.kicker=s.kicker;
       sl.heroMode = sub.type==="person" ? "photo" : "symbol";
     } else {
       sl.heroMode="symbol";
@@ -5917,6 +6325,7 @@ $("ai-build").addEventListener("click",function(){
     name:title.length>30 ? title.slice(0,30)+"…" : title,
     sub:tpl ? tpl.name : "تحلیل هوشمند",
     templateId:tpl ? tpl.id : "tpl-nsa",
+    caption:aiProposal.caption || "",
     slides:slides
   });
   renderCarouselButtons();
@@ -5946,7 +6355,7 @@ $("ai-analyze").addEventListener("click",function(){
     method:"POST",
     headers:{"Content-Type":"application/json","x-goog-api-key":key},
     body:JSON.stringify({
-      contents:[{parts:[{text:AI_PROMPT+text}]}],
+      contents:[{parts:[{text:buildAiPrompt(text, $("ai-count") ? $("ai-count").value : "auto")}]}],
       generationConfig:{responseMimeType:"application/json"}
     })
   }).catch(function(){
@@ -5988,7 +6397,7 @@ $("ai-analyze").addEventListener("click",function(){
     try{ aiProposal=normalizeProposal(parsed); }
     catch(err){ throw new Error("پاسخ جمینای ساختار درستی نداشت؛ دوباره تحلیل کن."); }
     renderReview();
-    setAiStatus("پیشنهاد آماده‌ست؛ بازبینیش کن و بعد بساز رو بزن.","ok");
+    setAiStatus("پیشنهاد با "+faNum(aiProposal.slides.length)+" اسلاید آماده‌ست"+(aiProposal.truncated?" (حداکثر ۱۰ اسلاید اعمال شد)":"")+"؛ بازبینیش کن و بعد بساز رو بزن.","ok");
   }).catch(function(err){
     if(err && err.isNet){
       setAiStatus("اتصال به جمینای انجام نشد؛ اینترنتت رو چک کن و دوباره بزن.","err");
