@@ -1531,7 +1531,7 @@ function getSlideMedia(sl){
   if(sl.video && sl.video.readyState>=2 && sl.video.videoWidth && sl.video.videoHeight){
     return {el:sl.video, w:sl.video.videoWidth, h:sl.video.videoHeight, isVideo:true};
   }
-  if(getSlideMedia(sl) && sl.img.naturalHeight){
+  if(sl.img && sl.img.complete!==false && sl.img.naturalWidth && sl.img.naturalHeight){
     return {el:sl.img, w:sl.img.naturalWidth||sl.img.width, h:sl.img.naturalHeight||sl.img.height, isVideo:false};
   }
   return null;
@@ -6677,7 +6677,7 @@ document.querySelectorAll("#q-seg button").forEach(function(b){
           slides:c.slides.map(function(s){
             var cp={};
             Object.keys(s).forEach(function(k){
-              if(k==="img"||k==="logoImg"||k==="coverImgObj") return;
+              if(k==="img"||k==="logoImg"||k==="coverImgObj"||k==="video"||k==="videoUrl") return;
               cp[k]=s[k];
             });
             return cp;
