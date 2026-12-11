@@ -459,6 +459,17 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
 .proj-act.danger{color:#dc2626}
 .panel-sheet{height:min(54dvh,580px)}
 .panel-sheet[data-panel="text"]{height:min(64dvh,680px)}
+.ai-media-box{margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+.ai-media-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ai-media-item{position:relative;width:72px;height:72px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#0d1424;flex:none}
+.ai-media-item img,.ai-media-item video{width:100%;height:100%;object-fit:cover;display:block}
+.ai-media-badge{position:absolute;bottom:3px;right:3px;background:rgba(0,0,0,.72);color:#fff;font-size:10px;font-weight:800;padding:1px 5px;border-radius:6px;line-height:1.4}
+.ai-media-del{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:99px;border:0;background:rgba(220,38,38,.92);color:#fff;font-size:13px;font-weight:900;line-height:1;display:grid;place-items:center;padding:0}
+.review-media-bar{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px;border:1px dashed var(--line);border-radius:12px;background:var(--panel)}
+.review-media-thumb{width:54px;height:54px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#0d1424;flex:none;display:grid;place-items:center;font-size:11px;color:var(--muted)}
+.review-media-thumb img,.review-media-thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.review-media-actions{flex:1;min-width:0;display:flex;gap:6px;flex-wrap:wrap}
+.review-media-actions .btn,.review-media-actions .filebtn{min-height:38px;padding:6px 10px;font-size:12.5px;border-radius:11px;flex:1}
 @media (max-width:440px){
   .top-btn.ai-quick span{display:inline}
   .brand span{display:none}
@@ -536,6 +547,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
           <select id="ai-template"></select></label>
         <label class="f"><span>متن خبر یا مقاله</span>
           <textarea id="ai-text" rows="7" placeholder="متن خبر رو اینجا بچسبون..."></textarea></label>
+        <div class="ai-media-box">
+          <label class="filebtn" for="ai-media-input" style="min-height:44px;font-size:13.5px">افزودن عکس یا ویدیو برای این خبر (اختیاری)</label>
+          <input type="file" id="ai-media-input" accept="image/*,video/*" multiple hidden>
+          <div class="ai-media-strip" id="ai-media-list" hidden></div>
+          <p class="hint" style="margin-top:8px;font-size:12px">می‌تونی یه دونه یا چند تا عکس/ویدیو انتخاب کنی؛ موقع ساخت کاروسل به ترتیب و با تطبیق خودکار ابعاد روی اسلایدها می‌شینن (توی مرحله بازبینی هم برای هر اسلاید جدا قابل تغییرن).</p>
+        </div>
         <label class="f"><span>کلید API جمینای</span>
           <input type="password" id="ai-key" autocomplete="off" dir="ltr" placeholder="AIza..."></label>
         <p class="hint" style="margin-bottom:12px">کلید فقط تو مرورگر خودت ذخیره می‌شه و فقط برای فراخوانی API گوگل استفاده می‌شه.</p>
@@ -605,9 +622,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
             دانلود
           </button>
         </div>
-        <p class="credit">
-          اینستاشو — ساخته شده توسط محمد زمانی
-        </p>
+        <p class="credit">ساخته شده توسط محمد زمانی</p>
       </div>
 
       <div class="tool-panel" data-panel="text" hidden>
@@ -1076,8 +1091,16 @@ var MY_FONTS=[
 var WEIGHT_NAMES={100:"نازک",200:"خیلی سبک",300:"سبک",400:"معمولی",500:"مدیوم",
   600:"نیمه‌پررنگ",700:"پررنگ",800:"خیلی پررنگ",900:"سیاه"};
 function allFonts(){ return FONTS.concat(MY_FONTS); }
+var FALLBACK_FONT={id:"vazirmatn",name:"وزیرمتن",family:"Vazirmatn",weights:[400,500,700,800,900]};
+function safeAllFonts(){
+  try{
+    var list=typeof allFonts==="function" ? allFonts() : (Array.isArray(FONTS)?FONTS:[]);
+    return (Array.isArray(list) && list.length) ? list : [FALLBACK_FONT];
+  }catch(e){ return [FALLBACK_FONT]; }
+}
 function fontById(id){
-  return allFonts().filter(function(f){ return f.id===id; })[0] || FONTS[0];
+  var list=safeAllFonts();
+  return list.filter(function(f){ return f && f.id===id; })[0] || list[0] || FALLBACK_FONT;
 }
 allFonts().forEach(function(f){
   var css="";
@@ -1257,9 +1280,11 @@ var CAROUSELS = [
   {id:"time",  name:"کاروسل تایم", sub:"داریو آمودی", slides:timeSlides},
   {id:"nsa",   name:"کاروسل NSA", sub:"خبر امنیت ملی", templateId:"tpl-nsa", slides:nsaSlides}
 ];
-/* Built-in snapshot: template thumbnails must use the pristine built-ins, never the
-   user's saved carousels that replace CAROUSELS on startup (hydrateFromSerialized). */
-var BUILTIN_CAROUSELS = CAROUSELS.map(function(c){ return {id:c.id, slides:c.slides}; });
+var BUILTIN_CAROUSEL_SLIDES = {
+  canva: canvaSlides.slice(),
+  time:  timeSlides.slice(),
+  nsa:   nsaSlides.slice()
+};
 /* ---------- carousel templates (data-driven) ----------
    تمپلت تازه فقط با اضافه کردن یک رکورد به همین آرایه میاد:
    یا sourceId بده تا از یه کاروسل موجود کپی بشه،
@@ -1300,7 +1325,7 @@ var T_BARCODE={titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeig
 var V_BARCODE={type:"barcode",symbol:"",accent:"#FFBC16",keyword:"خلاقانه",layout:"پرتره خاکستری وسط، کارت سفید بارکد روی چشم‌ها، تیتر غول‌پیکر سفید با کلمه زرد"};
 
 var BG_PHOTOCARD={type:"pattern",base:"#2C3F8C",color:"#FFFFFF",pattern:"grid"};
-var T_PHOTOCARD={titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:300};
+var T_PHOTOCARD={titleFont:"vazirmatn",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:300};
 var V_PHOTOCARD={type:"photocard",symbol:"",accent:"#FF7BAC",keyword:"درشت",layout:"کارت عکس گرد وسط با دو قاب کج کناری، تیتر سفید درشت با سایه"};
 
 var BG_POLAROID={type:"gradient",from:"#011F3B",to:"#0A3A6B"};
@@ -1312,7 +1337,7 @@ var T_MONEY={titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight
 var V_MONEY={type:"money",symbol:"کیف پول",accent:"#E41623",keyword:"۱۰۰٬۰۰۰",pill:"در ماه",layout:"اسکناس‌های پرنده و دکمه پخش قرمز دور کیف پول، تیتر سفید و عدد قرمز غول‌پیکر"};
 
 var BG_STRIPE={type:"solid",color:"#F3F3F3"};
-var T_STRIPE={titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500};
+var T_STRIPE={titleFont:"vazirmatn",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500};
 var V_STRIPE={type:"stripe",symbol:"",accent:"#7E19BD",keyword:"",layout:"نوار عمودی بنفش وسط، تیتر غول‌پیکر سیاه که روی نوار سفید می‌شه، پرتره پایین"};
 
 var BG_RIBBON={type:"gradient",from:"#C0392B",to:"#7B1F17"};
@@ -1373,23 +1398,23 @@ var CAROUSEL_TEMPLATES=[
     bg:{type:"gradient",from:"#090D16",to:"#172554"},
     visual:{type:"dark-glass",symbol:"جرقه",accent:"#38BDF8",keyword:"هوش مصنوعی",badge:"معرفی مدل جدید",layout:"کارت شیشه‌ای نورانی روی سرمه‌ای عمیق"},
     typo:{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500},
-    slides:[tplSlide("title","جهش تازه در هوش مصنوعی","نسل جدید مدل‌ها با سرعت و دقت چندبرابری.",{type:"gradient",from:"#090D16",to:"#172554"},{type:"dark-glass",symbol:"جرقه",accent:"#38BDF8",keyword:"هوش مصنوعی",badge:"معرفی مدل جدید"},"معرفی مدل جدید",{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})]
+    slides:[tplSlide("title","جهش تازه در\nهوش مصنوعی","نسل جدید مدل‌ها با سرعت و دقت چندبرابری.",{type:"gradient",from:"#090D16",to:"#172554"},{type:"dark-glass",symbol:"جرقه",accent:"#38BDF8",keyword:"هوش مصنوعی",badge:"معرفی مدل جدید"},"معرفی مدل جدید",{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})]
       .concat(tplMain({type:"gradient",from:"#090D16",to:"#172554"},{type:"dark-glass",symbol:"جرقه",accent:"#38BDF8",keyword:"هوش مصنوعی"},{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500}),
       [tplCta({type:"gradient",from:"#090D16",to:"#172554"},"#38BDF8","dark-glass",{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})])},
 
   {id:"tpl-bento-grid", name:"گرید بنتو", sub:"جعبه‌ای مدرن",
     bg:{type:"solid",color:"#F1F5F9"},
     visual:{type:"bento-grid",symbol:"چک‌لیست",accent:"#2563EB",keyword:"۴ قابلیت",badge:"10x",layout:"چیدمان جعبه‌ای بنتو با باکس مشکی و آبی"},
-    typo:{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500},
-    slides:[tplSlide("title","۴ قابلیت مهم آپدیت جدید","سرعت و دقت بالاتر در کارهای روزمره.",{type:"solid",color:"#F1F5F9"},{type:"bento-grid",symbol:"چک‌لیست",accent:"#2563EB",keyword:"۴ قابلیت",badge:"10x"},"خلاصه آپدیت",{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})]
-      .concat(tplMain({type:"solid",color:"#F1F5F9"},{type:"bento-grid",symbol:"چک‌لیست",accent:"#2563EB",keyword:"قابلیت",badge:"10x"},{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500}),
-      [tplCta({type:"solid",color:"#F1F5F9"},"#2563EB","bento-grid",{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})])},
+    typo:{titleFont:"vazirmatn",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500},
+    slides:[tplSlide("title","۴ قابلیت مهم\nآپدیت جدید","سرعت و دقت بالاتر در کارهای روزمره.",{type:"solid",color:"#F1F5F9"},{type:"bento-grid",symbol:"چک‌لیست",accent:"#2563EB",keyword:"۴ قابلیت",badge:"10x"},"خلاصه آپدیت",{titleFont:"vazirmatn",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})]
+      .concat(tplMain({type:"solid",color:"#F1F5F9"},{type:"bento-grid",symbol:"چک‌لیست",accent:"#2563EB",keyword:"قابلیت",badge:"10x"},{titleFont:"vazirmatn",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500}),
+      [tplCta({type:"solid",color:"#F1F5F9"},"#2563EB","bento-grid",{titleFont:"vazirmatn",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})])},
 
   {id:"tpl-swiss-editorial", name:"مجله‌ای سوئیسی", sub:"روزنامه‌ای تحلیلی",
     bg:{type:"solid",color:"#F7F4EC"},
     visual:{type:"swiss-editorial",symbol:"چشم",accent:"#DC2626",keyword:"ایجنت‌های",badge:"تحلیل ویژه",layout:"صفحه‌آرایی سوئیسی با خطوط نازک مشکی و تاکید قرمز"},
     typo:{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500},
-    slides:[tplSlide("title","آینده ایجنت‌های هوشمند","تحلیل کوتاه از تغییر بزرگ دنیای نرم‌افزار.",{type:"solid",color:"#F7F4EC"},{type:"swiss-editorial",symbol:"چشم",accent:"#DC2626",keyword:"ایجنت‌های",badge:"تحلیل ویژه"},"تحلیل ویژه",{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})]
+    slides:[tplSlide("title","آینده ایجنت‌های\nهوشمند","تحلیل کوتاه از تغییر بزرگ دنیای نرم‌افزار.",{type:"solid",color:"#F7F4EC"},{type:"swiss-editorial",symbol:"چشم",accent:"#DC2626",keyword:"ایجنت‌های",badge:"تحلیل ویژه"},"تحلیل ویژه",{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})]
       .concat(tplMain({type:"solid",color:"#F7F4EC"},{type:"swiss-editorial",symbol:"چشم",accent:"#DC2626",keyword:"ایجنت‌های"},{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500}),
       [tplCta({type:"solid",color:"#F7F4EC"},"#DC2626","swiss-editorial",{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})])},
 
@@ -1397,7 +1422,7 @@ var CAROUSEL_TEMPLATES=[
     bg:{type:"solid",color:"#0D1117"},
     visual:{type:"dev-terminal",symbol:"کد",accent:"#22D3EE",keyword:"پرامپت",badge:"prompt.md",layout:"پنجره ترمینال تاریک مناسب پرامپت و کدنویسی"},
     typo:{titleFont:"vazirmatn",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500},
-    slides:[tplSlide("title","بهترین پرامپت کدنویسی","با این ساختار، خروجی کدنویسی چند برابر دقیق‌تر می‌شه.",{type:"solid",color:"#0D1117"},{type:"dev-terminal",symbol:"کد",accent:"#22D3EE",keyword:"پرامپت",badge:"prompt.md"},"prompt.md",{titleFont:"vazirmatn",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})]
+    slides:[tplSlide("title","بهترین پرامپت\nکدنویسی","با این ساختار، خروجی کدنویسی چند برابر دقیق‌تر می‌شه.",{type:"solid",color:"#0D1117"},{type:"dev-terminal",symbol:"کد",accent:"#22D3EE",keyword:"پرامپت",badge:"prompt.md"},"prompt.md",{titleFont:"vazirmatn",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})]
       .concat(tplMain({type:"solid",color:"#0D1117"},{type:"dev-terminal",symbol:"کد",accent:"#22D3EE",keyword:"پرامپت",badge:"prompt.md"},{titleFont:"vazirmatn",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500}),
       [tplCta({type:"solid",color:"#0D1117"},"#22D3EE","dev-terminal",{titleFont:"vazirmatn",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})])},
 
@@ -1413,7 +1438,7 @@ var CAROUSEL_TEMPLATES=[
     bg:{type:"solid",color:"#FEF08A"},
     visual:{type:"neo-brutal",symbol:"لامپ",accent:"#111111",keyword:"۹۰٪",badge:"نکته طلایی",layout:"کارت سفید با کادر ضخیم مشکی و سایه سخت روی زمینه زرد"},
     typo:{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:700},
-    slides:[tplSlide("title","چرا ۹۰٪ پرامپت‌ها خروجی خوب نمی‌دن؟","۳ اشتباه رایج که با یه تغییر ساده حل می‌شه.",{type:"solid",color:"#FEF08A"},{type:"neo-brutal",symbol:"لامپ",accent:"#111111",keyword:"۹۰٪",badge:"نکته طلایی"},"نکته طلایی",{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:700})]
+    slides:[tplSlide("title","چرا ۹۰٪ پرامپت‌ها\nخروجی خوب نمی‌دن؟","۳ اشتباه رایج که با یه تغییر ساده حل می‌شه.",{type:"solid",color:"#FEF08A"},{type:"neo-brutal",symbol:"لامپ",accent:"#111111",keyword:"۹۰٪",badge:"نکته طلایی"},"نکته طلایی",{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:700})]
       .concat(tplMain({type:"solid",color:"#FEF08A"},{type:"neo-brutal",symbol:"لامپ",accent:"#111111",keyword:"نکته"},{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:700}),
       [tplCta({type:"solid",color:"#FEF08A"},"#111111","neo-brutal",{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:700})])},
 
@@ -1421,7 +1446,7 @@ var CAROUSEL_TEMPLATES=[
     bg:{type:"gradient",from:"#312E81",to:"#DB2777"},
     visual:{type:"aurora-mesh",symbol:"ویدیو",accent:"#FDE047",keyword:"نسل جدید",badge:"معرفی ابزار",layout:"گرادیان شفق بنفش و صورتی با قاب شیشه‌ای وسط"},
     typo:{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500},
-    slides:[tplSlide("title","نسل جدید ویدیو با هوش مصنوعی","ساخت کلیپ‌های حرفه‌ای فقط با چند خط توضیح.",{type:"gradient",from:"#312E81",to:"#DB2777"},{type:"aurora-mesh",symbol:"ویدیو",accent:"#FDE047",keyword:"نسل جدید",badge:"معرفی ابزار"},"معرفی ابزار",{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})]
+    slides:[tplSlide("title","نسل جدید ویدیو\nبا هوش مصنوعی","ساخت کلیپ‌های حرفه‌ای فقط با چند خط توضیح.",{type:"gradient",from:"#312E81",to:"#DB2777"},{type:"aurora-mesh",symbol:"ویدیو",accent:"#FDE047",keyword:"نسل جدید",badge:"معرفی ابزار"},"معرفی ابزار",{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})]
       .concat(tplMain({type:"gradient",from:"#312E81",to:"#DB2777"},{type:"aurora-mesh",symbol:"ویدیو",accent:"#FDE047",keyword:"جدید"},{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500}),
       [tplCta({type:"gradient",from:"#312E81",to:"#DB2777"},"#FDE047","aurora-mesh",{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})])},
 
@@ -1429,7 +1454,7 @@ var CAROUSEL_TEMPLATES=[
     bg:{type:"gradient",from:"#18181B",to:"#09090B"},
     visual:{type:"breaking-news",symbol:"زنگ",accent:"#DC2626",keyword:"رایگان",badge:"خبر فوری",layout:"برچسب قرمز خبر فوری، قاب تیره و خط کناری قرمز کنار تیتر"},
     typo:{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500},
-    slides:[tplSlide("title","انتشار رسمی مدل جدید با دسترسی رایگان","همه جزئیات مهمی که باید همین الان بدونی.",{type:"gradient",from:"#18181B",to:"#09090B"},{type:"breaking-news",symbol:"زنگ",accent:"#DC2626",keyword:"رایگان",badge:"خبر فوری"},"خبر فوری",{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})]
+    slides:[tplSlide("title","انتشار رسمی مدل جدید\nبا دسترسی رایگان","همه جزئیات مهمی که باید همین الان بدونی.",{type:"gradient",from:"#18181B",to:"#09090B"},{type:"breaking-news",symbol:"زنگ",accent:"#DC2626",keyword:"رایگان",badge:"خبر فوری"},"خبر فوری",{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})]
       .concat(tplMain({type:"gradient",from:"#18181B",to:"#09090B"},{type:"breaking-news",symbol:"زنگ",accent:"#DC2626",keyword:"فوری"},{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500}),
       [tplCta({type:"gradient",from:"#18181B",to:"#09090B"},"#DC2626","breaking-news",{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})])},
 
@@ -1437,7 +1462,7 @@ var CAROUSEL_TEMPLATES=[
     bg:{type:"solid",color:"#FFFFFF"},
     visual:{type:"notion-clean",symbol:"کتاب",accent:"#2563EB",keyword:"۳ دقیقه",badge:"آموزش مرحله‌به‌مرحله",layout:"صفحه سفید مینیمال با تگ آبی ملایم و باکس یادداشت"},
     typo:{titleFont:"vazirmatn",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500},
-    slides:[tplSlide("title","چطور در ۳ دقیقه سایت بسازیم؟","آموزش ساده، تمیز و قدم‌به‌قدم مناسب سیو کردن.",{type:"solid",color:"#FFFFFF"},{type:"notion-clean",symbol:"کتاب",accent:"#2563EB",keyword:"۳ دقیقه",badge:"آموزش مرحله‌به‌مرحله"},"آموزش مرحله‌به‌مرحله",{titleFont:"vazirmatn",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})]
+    slides:[tplSlide("title","چطور در ۳ دقیقه\nسایت بسازیم؟","آموزش ساده، تمیز و قدم‌به‌قدم مناسب سیو کردن.",{type:"solid",color:"#FFFFFF"},{type:"notion-clean",symbol:"کتاب",accent:"#2563EB",keyword:"۳ دقیقه",badge:"آموزش مرحله‌به‌مرحله"},"آموزش مرحله‌به‌مرحله",{titleFont:"vazirmatn",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})]
       .concat(tplMain({type:"solid",color:"#FFFFFF"},{type:"notion-clean",symbol:"کتاب",accent:"#2563EB",keyword:"آموزش"},{titleFont:"vazirmatn",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500}),
       [tplCta({type:"solid",color:"#FFFFFF"},"#2563EB","notion-clean",{titleFont:"vazirmatn",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})])},
 
@@ -1445,7 +1470,7 @@ var CAROUSEL_TEMPLATES=[
     bg:{type:"solid",color:"#0F172A"},
     visual:{type:"split-screen",symbol:"ترازو",accent:"#0EA5E9",keyword:"متن‌باز",badge:"مقایسه تخصصی",layout:"نیمه بالا سرمه‌ای، نیمه پایین سفید و کارت مرکزی روی مرز دو رنگ"},
     typo:{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500},
-    slides:[tplSlide("title","مدل متن‌باز یا اشتراک ۲۰ دلاری؟","کدوم گزینه برای کار روزمره به‌صرفه‌تره؟",{type:"solid",color:"#0F172A"},{type:"split-screen",symbol:"ترازو",accent:"#0EA5E9",keyword:"متن‌باز",badge:"مقایسه تخصصی"},"مقایسه تخصصی",{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})]
+    slides:[tplSlide("title","مدل متن‌باز یا\nاشتراک ۲۰ دلاری؟","کدوم گزینه برای کار روزمره به‌صرفه‌تره؟",{type:"solid",color:"#0F172A"},{type:"split-screen",symbol:"ترازو",accent:"#0EA5E9",keyword:"متن‌باز",badge:"مقایسه تخصصی"},"مقایسه تخصصی",{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})]
       .concat(tplMain({type:"solid",color:"#0F172A"},{type:"split-screen",symbol:"ترازو",accent:"#0EA5E9",keyword:"مقایسه"},{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500}),
       [tplCta({type:"solid",color:"#0F172A"},"#0EA5E9","split-screen",{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})])},
 
@@ -1453,17 +1478,17 @@ var CAROUSEL_TEMPLATES=[
     bg:{type:"gradient",from:"#062C2B",to:"#041F1E"},
     visual:{type:"metric-focus",symbol:"نمودار",accent:"#2DD4BF",keyword:"ستاره",badge:"۴٬۲۳۰",layout:"عدد غول‌پیکر فیروزه‌ای با نوار پیشرفت روی زمینه سبز تیره"},
     typo:{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500},
-    slides:[tplSlide("title","ستاره گیت‌هاب در کمتر از یک هفته","رکورد تازه برای یک ابزار متن‌باز هوش مصنوعی.",{type:"gradient",from:"#062C2B",to:"#041F1E"},{type:"metric-focus",symbol:"نمودار",accent:"#2DD4BF",keyword:"ستاره",badge:"۴٬۲۳۰"},"آمار و بنچمارک",{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})]
+    slides:[tplSlide("title","ستاره گیت‌هاب در\nکمتر از یک هفته","رکورد تازه برای یک ابزار متن‌باز هوش مصنوعی.",{type:"gradient",from:"#062C2B",to:"#041F1E"},{type:"metric-focus",symbol:"نمودار",accent:"#2DD4BF",keyword:"ستاره",badge:"۴٬۲۳۰"},"آمار و بنچمارک",{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})]
       .concat(tplMain({type:"gradient",from:"#062C2B",to:"#041F1E"},{type:"metric-focus",symbol:"نمودار",accent:"#2DD4BF",keyword:"آمار",badge:"۹۲٪"},{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500}),
       [tplCta({type:"gradient",from:"#062C2B",to:"#041F1E"},"#2DD4BF","metric-focus",{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})])},
 
   {id:"tpl-warm-editorial", name:"تحریریه گرم", sub:"سبک مدرن Anthropic",
     bg:{type:"solid",color:"#F5EFE6"},
     visual:{type:"warm-editorial",symbol:"مغز",accent:"#C25937",keyword:"هوش مصنوعی",badge:"یادداشت تحلیلی",layout:"زمینه کرم شنی گرم با رنگ تاکیدی سفالی و قاب صمیمی"},
-    typo:{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500},
-    slides:[tplSlide("title","آیا هوش مصنوعی جای برنامه‌نویس‌ها رو می‌گیره؟","نگاهی واقعی و بدون اغراق به آینده کدنویسی.",{type:"solid",color:"#F5EFE6"},{type:"warm-editorial",symbol:"مغز",accent:"#C25937",keyword:"هوش مصنوعی",badge:"یادداشت تحلیلی"},"یادداشت تحلیلی",{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})]
-      .concat(tplMain({type:"solid",color:"#F5EFE6"},{type:"warm-editorial",symbol:"مغز",accent:"#C25937",keyword:"هوش مصنوعی"},{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500}),
-      [tplCta({type:"solid",color:"#F5EFE6"},"#C25937","warm-editorial",{titleFont:"estedad",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})])}
+    typo:{titleFont:"vazirmatn",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500},
+    slides:[tplSlide("title","آیا هوش مصنوعی جای\nبرنامه‌نویس‌ها رو می‌گیره؟","نگاهی واقعی و بدون اغراق به آینده کدنویسی.",{type:"solid",color:"#F5EFE6"},{type:"warm-editorial",symbol:"مغز",accent:"#C25937",keyword:"هوش مصنوعی",badge:"یادداشت تحلیلی"},"یادداشت تحلیلی",{titleFont:"vazirmatn",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})]
+      .concat(tplMain({type:"solid",color:"#F5EFE6"},{type:"warm-editorial",symbol:"مغز",accent:"#C25937",keyword:"هوش مصنوعی"},{titleFont:"vazirmatn",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500}),
+      [tplCta({type:"solid",color:"#F5EFE6"},"#C25937","warm-editorial",{titleFont:"vazirmatn",bodyFont:"vazirmatn",titleWeight:900,bodyWeight:500})])}
 ];
 var state = {
   format:"34", theme:THEMES[1], cur:0, iconStyle:"3d", selElId:null, dragMode:"text",
@@ -1574,14 +1599,18 @@ function drawFittedMedia(ctx,sl,x,y,w,h,opts){
   return true;
 }
 function nearestWeight(weights,w){
+  var target = (typeof w==="number" && isFinite(w)) ? w : 700;
+  if(!Array.isArray(weights) || !weights.length) return target;
   var best=weights[0];
-  weights.forEach(function(x){ if(Math.abs(x-w)<Math.abs(best-w)) best=x; });
+  weights.forEach(function(x){ if(Math.abs(x-target)<Math.abs(best-target)) best=x; });
   return best;
 }
 function setFont(ctx,size,weight,role){
-  var rec = role==="title" ? (drawTitleFont||FONTS[0]) : (drawBodyFont||FONTS[0]);
+  var base=(typeof FONTS!=="undefined" && Array.isArray(FONTS) && FONTS[0]) ? FONTS[0] : FALLBACK_FONT;
+  var rec = role==="title" ? (drawTitleFont||base) : (drawBodyFont||base);
+  if(!rec || !rec.family) rec=FALLBACK_FONT;
   var chosen = role==="title" ? drawTitleWeight : drawBodyWeight;
-  var w = nearestWeight(rec.weights||[400,700], chosen!=null ? chosen : (weight||800));
+  var w = nearestWeight(rec.weights||[400,700,800], chosen!=null ? chosen : (weight||800));
   ctx.font=w+" "+size+"px '"+rec.family+"', Vazirmatn, Tahoma, sans-serif";
 }
 function fit(ctx,text,maxW,start,min,maxLines,weight,role){
@@ -4198,10 +4227,21 @@ function draw(ctx,W,H,sl,index,total,preview,scale){
 /* ---------- UI wiring ---------- */
 var cv=$("cv"), ctx=cv.getContext("2d");
 function render(){
-  var f=FORMATS[state.format];
+  var f=FORMATS[state.format] || FORMATS["34"];
   cv.width=f.w; cv.height=f.h;
-  cv.className=f.cls+(hasSlideMedia(slide())?" has-img":"")+((slide().elements||[]).length?" has-el":"");
-  draw(ctx,f.w,f.h,slide(),state.cur,state.slides.length,true,1);
+  var sl=slide();
+  if(!sl) return;
+  cv.className=f.cls+(hasSlideMedia(sl)?" has-img":"")+((sl.elements||[]).length?" has-el":"");
+  try{
+    draw(ctx,f.w,f.h,sl,state.cur,state.slides.length,true,1);
+  }catch(err){
+    try{
+      ctx.fillStyle="#0b2a5b"; ctx.fillRect(0,0,f.w,f.h);
+      ctx.fillStyle="#ffffff"; ctx.font="700 42px Vazirmatn, Tahoma, sans-serif";
+      ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.direction="rtl";
+      ctx.fillText(sl.title||"پیش‌نمایش اسلاید", f.w/2, f.h/2);
+    }catch(e2){}
+  }
 }
 var tplBox=$("templates");
 TEMPLATES.forEach(function(t){
@@ -5216,7 +5256,7 @@ function hydrateSmartCarouselMedia(slides,subject){
   if(subject.type==="person" && subject.nameEn){
     var usedUrls={};
     fetchWikiMainImage(subject.nameEn).then(function(img){
-      if(img && slides[0] && !slides[0].img){
+      if(img && slides[0] && !hasSlideMedia(slides[0])){
         slides[0].img=img;
         usedUrls[img.src]=true;
         markUpdated();
@@ -5229,7 +5269,7 @@ function hydrateSmartCarouselMedia(slides,subject){
           sl.imgPool=pool.slice();
           sl.imgPoolIdx=si % pool.length;
         }
-        if(sl.kind==="cta" || sl.img) return;
+        if(sl.kind==="cta" || hasSlideMedia(sl)) return;
         var q=(sl.visual && sl.visual.imageQuery) || subject.nameEn;
         var nextUrl=null;
         while(idx<pool.length){
@@ -5243,7 +5283,7 @@ function hydrateSmartCarouselMedia(slides,subject){
           return null;
         });
         p.then(function(img){
-          if(img && !sl.img){ sl.img=img; markUpdated(); }
+          if(img && !hasSlideMedia(sl)){ sl.img=img; markUpdated(); }
         });
       });
     });
@@ -5255,7 +5295,7 @@ function hydrateSmartCarouselMedia(slides,subject){
       var accentCol=(slides[0] && slides[0].visual && slides[0].visual.accent) || "#111111";
       fetchBrandLogoImage(slug,accentCol).then(function(logoImg){
         if(logoImg){
-          if(slides[0]){ slides[0].logoImg=logoImg; slides[0].heroMode="logo"; markUpdated(); }
+          if(slides[0] && !hasSlideMedia(slides[0])){ slides[0].logoImg=logoImg; slides[0].heroMode="logo"; markUpdated(); }
         } else if(subject.nameEn){
           fetchWikiMainImage(subject.nameEn).then(function(wImg){
             if(wImg && slides[0] && !slides[0].img){
@@ -5276,9 +5316,92 @@ function reviewField(labelText,control){
   label.appendChild(control);
   return label;
 }
+var aiMediaQueue=[];
+function loadUserMediaFile(file, cb){
+  if(!file) return;
+  var objUrl=URL.createObjectURL(file);
+  if(file.type && file.type.indexOf("video/")===0){
+    var vid=document.createElement("video");
+    vid.muted=true; vid.loop=true; vid.playsInline=true; vid.preload="auto";
+    vid.setAttribute("playsinline",""); vid.setAttribute("muted","");
+    vid.onloadeddata=function(){
+      vid.pause();
+      cb({kind:"video", video:vid, videoUrl:objUrl, previewUrl:objUrl, name:file.name||"ویدیو"});
+    };
+    vid.onseeked=function(){ render(); };
+    vid.onerror=function(){ URL.revokeObjectURL(objUrl); showToast("این فایل ویدیو قابل‌خوندن نیست"); };
+    vid.src=objUrl;
+  } else {
+    var img=new Image();
+    img.onload=function(){
+      cb({kind:"image", img:img, previewUrl:objUrl, name:file.name||"عکس"});
+    };
+    img.onerror=function(){ URL.revokeObjectURL(objUrl); showToast("این فایل عکس قابل‌خوندن نیست"); };
+    img.src=objUrl;
+  }
+}
+function renderAiMediaQueue(){
+  var strip=$("ai-media-list");
+  if(!strip) return;
+  strip.innerHTML="";
+  strip.hidden=!aiMediaQueue.length;
+  aiMediaQueue.forEach(function(item,idx){
+    var wrap=document.createElement("div");
+    wrap.className="ai-media-item";
+    if(item.kind==="video"){
+      var vEl=document.createElement("video");
+      vEl.src=item.previewUrl; vEl.muted=true; vEl.playsInline=true;
+      wrap.appendChild(vEl);
+    } else {
+      var iEl=document.createElement("img");
+      iEl.src=item.previewUrl; iEl.alt=item.name||"";
+      wrap.appendChild(iEl);
+    }
+    var badge=document.createElement("span");
+    badge.className="ai-media-badge";
+    badge.textContent=(item.kind==="video"?"ویدیو ":"عکس ")+faNum(idx+1);
+    wrap.appendChild(badge);
+    var del=document.createElement("button");
+    del.type="button"; del.className="ai-media-del"; del.textContent="×";
+    del.setAttribute("aria-label","حذف رسانه");
+    del.addEventListener("click",function(){
+      aiMediaQueue.splice(idx,1);
+      renderAiMediaQueue();
+    });
+    wrap.appendChild(del);
+    strip.appendChild(wrap);
+  });
+}
+if($("ai-media-input")){
+  $("ai-media-input").addEventListener("change",function(e){
+    var files=Array.prototype.slice.call(e.target.files||[]);
+    if(!files.length) return;
+    files.forEach(function(f){
+      loadUserMediaFile(f,function(media){
+        aiMediaQueue.push(media);
+        if(aiProposal && Array.isArray(aiProposal.slides)){
+          for(var si=0;si<aiProposal.slides.length;si++){
+            if(!aiProposal.slides[si].media){ aiProposal.slides[si].media=media; break; }
+          }
+          renderReview();
+        }
+        renderAiMediaQueue();
+      });
+    });
+    showToast(faNum(files.length)+" فایل به خبر اضافه شد");
+    e.target.value="";
+  });
+}
 function renderReview(){
   $("ai-review").hidden=false;
   $("ai-title").value=aiProposal.title;
+  if(aiMediaQueue.length && Array.isArray(aiProposal.slides)){
+    aiMediaQueue.forEach(function(m,mi){
+      if(aiProposal.slides[mi] && !aiProposal.slides[mi].media){
+        aiProposal.slides[mi].media=m;
+      }
+    });
+  }
   var box=$("ai-slides");
   box.innerHTML="";
   if(aiProposal.subject){
@@ -5377,6 +5500,53 @@ function renderReview(){
     layoutIn.addEventListener("input",function(){ s.visual.layout=layoutIn.value; });
     card.appendChild(reviewField("نکته چیدمان",layoutIn));
 
+    var mBar=document.createElement("div");
+    mBar.className="review-media-bar";
+    var mThumb=document.createElement("div");
+    mThumb.className="review-media-thumb";
+    if(s.media){
+      if(s.media.kind==="video"){
+        var pv=document.createElement("video");
+        pv.src=s.media.previewUrl; pv.muted=true; pv.playsInline=true;
+        mThumb.appendChild(pv);
+      } else {
+        var pi=document.createElement("img");
+        pi.src=s.media.previewUrl; pi.alt="";
+        mThumb.appendChild(pi);
+      }
+    } else {
+      mThumb.textContent="بدون فایل";
+    }
+    var mAct=document.createElement("div");
+    mAct.className="review-media-actions";
+    var mInput=document.createElement("input");
+    mInput.type="file"; mInput.accept="image/*,video/*"; mInput.hidden=true;
+    var mLbl=document.createElement("label");
+    mLbl.className="filebtn";
+    mLbl.textContent=s.media ? ("تعویض "+(s.media.kind==="video"?"ویدیو":"عکس")) : "افزودن عکس یا ویدیو";
+    mLbl.appendChild(mInput);
+    mInput.addEventListener("change",function(ev){
+      var f=ev.target.files && ev.target.files[0];
+      if(!f) return;
+      loadUserMediaFile(f,function(media){
+        s.media=media;
+        renderReview();
+        showToast("رسانه روی اسلاید "+faNum(i+1)+" قرار گرفت");
+      });
+      ev.target.value="";
+    });
+    mAct.appendChild(mLbl);
+    if(s.media){
+      var mRm=document.createElement("button");
+      mRm.type="button"; mRm.className="btn"; mRm.textContent="حذف";
+      mRm.style.flex="0 0 auto";
+      mRm.addEventListener("click",function(){ s.media=null; renderReview(); });
+      mAct.appendChild(mRm);
+    }
+    mBar.appendChild(mThumb);
+    mBar.appendChild(mAct);
+    card.appendChild(mBar);
+
     box.appendChild(card);
   });
 }
@@ -5463,8 +5633,23 @@ $("ai-build").addEventListener("click",function(){
     } else {
       sl.visual=Object.assign({},s.visual,{symbol:dynSym});
     }
+    if(s.media){
+      sl.imgFit="smart"; sl.imgOpacity=100; sl.imgZoom=100; sl.imgX=0; sl.imgY=0;
+      sl.heroMode="photo";
+      if(s.media.kind==="video"){
+        sl.img=null;
+        sl.video=s.media.video;
+        sl.videoUrl=s.media.videoUrl;
+        try{ sl.video.play().catch(function(){}); }catch(e){}
+      } else {
+        sl.img=s.media.img;
+        sl.video=null;
+      }
+    }
     return sl;
   });
+  aiMediaQueue.length=0;
+  renderAiMediaQueue();
   CAROUSELS.push({
     id:"ai-"+Date.now(),
     name:title.length>30 ? title.slice(0,30)+"…" : title,
@@ -5638,10 +5823,13 @@ function cloneSlide(sl){
   return c;
 }
 function templateSlides(tpl){
+  if(!tpl) return [];
   if(tpl.slides && tpl.slides.length) return tpl.slides;
-  var src=BUILTIN_CAROUSELS.filter(function(c){ return c.id===tpl.sourceId; })[0]
-    || CAROUSELS.filter(function(c){ return c.id===tpl.sourceId; })[0];
-  return src ? src.slides : [];
+  if(tpl.sourceId && BUILTIN_CAROUSEL_SLIDES[tpl.sourceId] && BUILTIN_CAROUSEL_SLIDES[tpl.sourceId].length){
+    return BUILTIN_CAROUSEL_SLIDES[tpl.sourceId];
+  }
+  var src=CAROUSELS.filter(function(c){ return c.id===tpl.sourceId; })[0];
+  return (src && src.slides) ? src.slides : [];
 }
 function createFromTemplate(tpl){
   var slides=templateSlides(tpl).map(cloneSlide);
@@ -5669,29 +5857,31 @@ function renderTemplateCards(){
   if(!box) return;
   box.innerHTML="";
   CAROUSEL_TEMPLATES.forEach(function(tpl){
-    var slides=templateSlides(tpl);
-    var b=document.createElement("button");
-    b.type="button"; b.className="tpl-card";
-    b.setAttribute("aria-label","ساختن کاروسل تازه از تمپلت "+tpl.name);
-    var thumb=document.createElement("canvas");
-    thumb.width=270; thumb.height=360;
-    thumb.setAttribute("aria-hidden","true");
-    if(slides[0]){
-      try{
-        var tctx=thumb.getContext("2d");
-        tctx.save();
-        tctx.scale(270/1080,360/1440);
-        draw(tctx,1080,1440,slides[0],0,slides.length,false,.25);
-        tctx.restore();
-      }catch(e){}
-    }
-    var name=document.createElement("b"); name.textContent=tpl.name;
-    var sub=document.createElement("small"); sub.textContent=tpl.sub||"";
-    var count=document.createElement("small");
-    count.textContent=faNum(slides.length)+" اسلاید";
-    b.appendChild(thumb); b.appendChild(name); b.appendChild(sub); b.appendChild(count);
-    b.addEventListener("click",function(){ applyTemplateToCurrent(tpl); });
-    box.appendChild(b);
+    try{
+      var slides=templateSlides(tpl);
+      var b=document.createElement("button");
+      b.type="button"; b.className="tpl-card";
+      b.setAttribute("aria-label","اعمال تمپلت "+tpl.name);
+      var thumb=document.createElement("canvas");
+      thumb.width=270; thumb.height=360;
+      thumb.setAttribute("aria-hidden","true");
+      if(slides[0]){
+        try{
+          var tctx=thumb.getContext("2d");
+          tctx.save();
+          tctx.scale(270/1080,360/1440);
+          draw(tctx,1080,1440,slides[0],0,slides.length,false,.25);
+          tctx.restore();
+        }catch(thumbErr){}
+      }
+      var name=document.createElement("b"); name.textContent=tpl.name;
+      var sub=document.createElement("small"); sub.textContent=tpl.sub||"";
+      var count=document.createElement("small");
+      count.textContent=faNum(slides.length)+" اسلاید";
+      b.appendChild(thumb); b.appendChild(name); b.appendChild(sub); b.appendChild(count);
+      b.addEventListener("click",function(){ applyTemplateToCurrent(tpl); });
+      box.appendChild(b);
+    }catch(cardErr){}
   });
 }
 renderTemplateCards();
@@ -6497,13 +6687,24 @@ document.querySelectorAll("#q-seg button").forEach(function(b){
       })
     };
   }
+  function sanitizeLoadedSlide(s){
+    var tpl=(s && typeof s.template==="string" && TEMPLATES.some(function(t){return t.id===s.template;})) ? s.template : "smart";
+    var sl=Object.assign(blankSlide(tpl), s||{});
+    sl.titleFont=fontById(sl.titleFont||"vazirmatn").id;
+    sl.bodyFont=fontById(sl.bodyFont||"vazirmatn").id;
+    if(!sl.visual || typeof sl.visual!=="object") sl.visual={type:"symbolic-object",symbol:"",accent:"#FF5A1F",layout:""};
+    if(!Array.isArray(sl.elements)) sl.elements=[];
+    if(!Array.isArray(sl.items)) sl.items=[];
+    sl.img=null; sl.video=null; sl.videoUrl=null;
+    return sl;
+  }
   function hydrateFromSerialized(data){
     if(!data || !Array.isArray(data.carousels) || !data.carousels.length) return false;
     CAROUSELS.length=0;
     data.carousels.forEach(function(c){
-      var sls=(c.slides||[]).map(function(s){ return Object.assign(blankSlide(s.template||"smart"),s); });
+      var sls=(c && Array.isArray(c.slides) ? c.slides : []).map(sanitizeLoadedSlide);
       if(!sls.length) sls=[blankSlide("smart")];
-      CAROUSELS.push({id:c.id||("p-"+Date.now()),name:c.name||"پروژه",sub:c.sub||"",templateId:c.templateId||"tpl-nsa",slides:sls});
+      CAROUSELS.push({id:(c&&c.id)||("p-"+Date.now()),name:(c&&c.name)||"پروژه",sub:(c&&c.sub)||"",templateId:(c&&c.templateId)||"tpl-nsa",slides:sls});
     });
     if(data.format && FORMATS[data.format]) state.format=data.format;
     if(data.themeId){
@@ -6520,6 +6721,7 @@ document.querySelectorAll("#q-seg button").forEach(function(b){
     syncBrandUI();
     renderCarouselButtons();
     if(typeof syncAiTemplateSelect==="function") syncAiTemplateSelect();
+    if(typeof renderTemplateCards==="function") renderTemplateCards();
     syncUI(); render();
     return true;
   }
