@@ -1257,6 +1257,9 @@ var CAROUSELS = [
   {id:"time",  name:"کاروسل تایم", sub:"داریو آمودی", slides:timeSlides},
   {id:"nsa",   name:"کاروسل NSA", sub:"خبر امنیت ملی", templateId:"tpl-nsa", slides:nsaSlides}
 ];
+/* Built-in snapshot: template thumbnails must use the pristine built-ins, never the
+   user's saved carousels that replace CAROUSELS on startup (hydrateFromSerialized). */
+var BUILTIN_CAROUSELS = CAROUSELS.map(function(c){ return {id:c.id, slides:c.slides}; });
 /* ---------- carousel templates (data-driven) ----------
    تمپلت تازه فقط با اضافه کردن یک رکورد به همین آرایه میاد:
    یا sourceId بده تا از یه کاروسل موجود کپی بشه،
@@ -5636,7 +5639,8 @@ function cloneSlide(sl){
 }
 function templateSlides(tpl){
   if(tpl.slides && tpl.slides.length) return tpl.slides;
-  var src=CAROUSELS.filter(function(c){ return c.id===tpl.sourceId; })[0];
+  var src=BUILTIN_CAROUSELS.filter(function(c){ return c.id===tpl.sourceId; })[0]
+    || CAROUSELS.filter(function(c){ return c.id===tpl.sourceId; })[0];
   return src ? src.slides : [];
 }
 function createFromTemplate(tpl){
@@ -5673,11 +5677,13 @@ function renderTemplateCards(){
     thumb.width=270; thumb.height=360;
     thumb.setAttribute("aria-hidden","true");
     if(slides[0]){
-      var tctx=thumb.getContext("2d");
-      tctx.save();
-      tctx.scale(270/1080,360/1440);
-      draw(tctx,1080,1440,slides[0],0,slides.length,false,.25);
-      tctx.restore();
+      try{
+        var tctx=thumb.getContext("2d");
+        tctx.save();
+        tctx.scale(270/1080,360/1440);
+        draw(tctx,1080,1440,slides[0],0,slides.length,false,.25);
+        tctx.restore();
+      }catch(e){}
     }
     var name=document.createElement("b"); name.textContent=tpl.name;
     var sub=document.createElement("small"); sub.textContent=tpl.sub||"";
