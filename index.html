@@ -747,7 +747,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
             <div class="btnrow">
               <button type="button" class="btn" id="btn-resetvis">برگرداندن قاب</button>
               <button type="button" class="btn" id="btn-next-photo" hidden>تعویض تصویر بعدی</button>
-              <label class="filebtn" for="in-image" style="flex:1;min-height:46px;font-size:13px">آپلود عکس دستی</label>
+              <label class="filebtn" for="in-image" style="flex:1;min-height:46px;font-size:13px">آپلود عکس/ویدیو</label>
             </div>
           </div>
         </div>
@@ -790,26 +790,40 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
           </div>
         </div>
         <div class="section">
-          <h2>عکس این اسلاید</h2>
-          <label class="filebtn" for="in-image">افزودن عکس از گوشی یا کامپیوتر</label>
-          <input type="file" id="in-image" accept="image/*" hidden>
+          <h2>عکس یا ویدیوی این اسلاید</h2>
+          <label class="filebtn" for="in-image">افزودن عکس یا ویدیو از گوشی یا کامپیوتر</label>
+          <input type="file" id="in-image" accept="image/*,video/*" hidden>
           <div id="img-tools" hidden>
-            <label class="f" style="margin-top:14px"><span class="range-head">شفافیت عکس (اوپاسیتی) <output id="out-opacity"></output></span>
+            <p class="control-label">تطبیق خودکار ابعاد با قاب</p>
+            <div class="seg" id="img-fit-mode" style="margin-bottom:14px">
+              <button type="button" data-fit="smart" aria-pressed="true">تطبیق هوشمند</button>
+              <button type="button" data-fit="cover" aria-pressed="false">پر کردن قاب</button>
+              <button type="button" data-fit="contain" aria-pressed="false">نمایش کامل</button>
+            </div>
+            <div id="video-tools" hidden style="margin-bottom:14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)">
+              <div class="btnrow" style="margin-bottom:10px">
+                <button type="button" class="btn primary" id="btn-vid-toggle">توقف ویدیو</button>
+                <button type="button" class="btn" id="btn-vid-export">خروجی ویدیو</button>
+              </div>
+              <label class="f" style="margin-bottom:0"><span class="range-head">انتخاب فریم ویدیو <output id="out-vidtime">۰.۰ ثانیه</output></span>
+                <input type="range" id="in-vidtime" min="0" max="1000" value="0" style="direction:ltr"></label>
+            </div>
+            <label class="f" style="margin-top:14px"><span class="range-head">شفافیت (اوپاسیتی) <output id="out-opacity"></output></span>
               <input type="range" id="in-opacity" min="0" max="100" value="100"></label>
-            <label class="f"><span class="range-head">کراپ: بزرگ‌نمایی عکس <output id="out-zoom"></output></span>
+            <label class="f"><span class="range-head">کراپ: بزرگ‌نمایی <output id="out-zoom"></output></span>
               <input type="range" id="in-zoom" min="100" max="300" value="100"></label>
             <label class="f"><span class="range-head">کراپ: جابه‌جایی چپ و راست <output id="out-imgx"></output></span>
               <input type="range" id="in-imgx" min="-50" max="50" value="0"></label>
             <label class="f"><span class="range-head">کراپ: جابه‌جایی بالا و پایین <output id="out-imgy"></output></span>
               <input type="range" id="in-imgy" min="-50" max="50" value="0"></label>
-            <label class="f"><span class="range-head">تیرگی روی عکس <output id="out-dark"></output></span>
+            <label class="f"><span class="range-head">تیرگی روی پس‌زمینه <output id="out-dark"></output></span>
               <input type="range" id="in-dark" min="0" max="90" value="62"></label>
             <div class="btnrow">
               <button type="button" class="btn" id="btn-resetcrop">برگرداندن کراپ</button>
-              <button type="button" class="btn" id="btn-rmimg">حذف عکس</button>
+              <button type="button" class="btn" id="btn-rmimg">حذف رسانه</button>
             </div>
           </div>
-          <p class="hint" style="margin-top:12px">برای کراپ، عکس رو روی پیش‌نمایش با انگشت یا موس بکش، یا از لغزنده‌ها استفاده کن. عکس فقط داخل همین مرورگر می‌مونه و جایی آپلود نمی‌شه.</p>
+          <p class="hint" style="margin-top:12px">ابعاد هر عکس یا ویدیویی (عمودی، افقی یا مربعی) خودکار با قاب قالب تطبیق داده می‌شه تا کشیدگی یا به‌هم‌ریختگی نداشته باشه.</p>
         </div>
       </div>
 
@@ -1485,12 +1499,76 @@ function wrapKeep(ctx,text,maxW){
   while(out.length && out[out.length-1]==="") out.pop();
   return out;
 }
+function getSlideMedia(sl){
+  if(!sl) return null;
+  if(sl.video && sl.video.readyState>=2 && sl.video.videoWidth && sl.video.videoHeight){
+    return {el:sl.video, w:sl.video.videoWidth, h:sl.video.videoHeight, isVideo:true};
+  }
+  if(getSlideMedia(sl) && sl.img.naturalHeight){
+    return {el:sl.img, w:sl.img.naturalWidth||sl.img.width, h:sl.img.naturalHeight||sl.img.height, isVideo:false};
+  }
+  return null;
+}
+function hasSlideMedia(sl){ return !!(sl && (sl.img || sl.video)); }
 function imgGeom(sl,W,H){
-  var s=Math.max(W/sl.img.width,H/sl.img.height)*((sl.imgZoom||100)/100);
-  var iw=sl.img.width*s, ih=sl.img.height*s;
+  var m=getSlideMedia(sl);
+  if(!m) return {iw:W,ih:H,x:0,y:0};
+  var s=Math.max(W/m.w,H/m.h)*((sl.imgZoom||100)/100);
+  var iw=m.w*s, ih=m.h*s;
+  var baseY=(H-ih)/2;
+  if(m.h>m.w && ih>H && !(sl.imgY)) baseY=(H-ih)*0.28;
   return {iw:iw, ih:ih,
     x:(W-iw)/2 + ((sl.imgX||0)/50)*Math.max(0,(iw-W)/2),
-    y:(H-ih)/2 + ((sl.imgY||0)/50)*Math.max(0,(ih-H)/2)};
+    y:baseY + ((sl.imgY||0)/50)*Math.max(0,(ih-H)/2)};
+}
+function drawFittedMedia(ctx,sl,x,y,w,h,opts){
+  var m=getSlideMedia(sl);
+  if(!m) return false;
+  opts=opts||{};
+  var fitMode=opts.forceMode || sl.imgFit || "smart";
+  var zoom=(sl.imgZoom||100)/100;
+  var mediaAR=m.w/m.h, boxAR=w/h;
+  var mismatch=Math.max(mediaAR/boxAR, boxAR/mediaAR);
+  var useContain = fitMode==="contain" || (fitMode==="smart" && mismatch>1.48);
+  var alpha=opts.ignoreOpacity ? 1 : Math.max(0,Math.min(100,sl.imgOpacity==null?100:sl.imgOpacity))/100;
+  ctx.save();
+  ctx.beginPath();
+  if(opts.radius){ ctx.roundRect(x,y,w,h,opts.radius); }
+  else { ctx.rect(x,y,w,h); }
+  ctx.clip();
+  ctx.globalAlpha=alpha;
+  var filt=opts.gray?"grayscale(1)":"none";
+  if(useContain){
+    /* پس‌زمینه محو هم‌رنگ خود عکس/ویدیو تا هیچ نوار خالی یا کشیدگی ایجاد نشه */
+    var bs=Math.max(w/m.w,h/m.h)*1.08;
+    var bw=m.w*bs, bh=m.h*bs;
+    try{ ctx.filter=(opts.gray?"grayscale(1) ":"")+"blur(26px) brightness(0.58)"; }catch(e){}
+    ctx.drawImage(m.el, x+(w-bw)/2, y+(h-bh)/2, bw, bh);
+    try{ ctx.filter=filt; }catch(e){}
+    var pad=Math.min(w,h)*0.035;
+    var cs=Math.min((w-pad*2)/m.w, (h-pad*2)/m.h)*zoom;
+    var cw=m.w*cs, ch=m.h*cs;
+    var cx0=x+(w-cw)/2 + ((sl.imgX||0)/50)*Math.max(w*0.25, Math.abs(cw-w)/2);
+    var cy0=y+(h-ch)/2 + ((sl.imgY||0)/50)*Math.max(h*0.25, Math.abs(ch-h)/2);
+    ctx.save();
+    ctx.shadowColor="rgba(0,0,0,.38)"; ctx.shadowBlur=22; ctx.shadowOffsetY=8;
+    ctx.beginPath(); ctx.roundRect(cx0,cy0,cw,ch,Math.min(18,Math.min(cw,ch)*0.05)); ctx.clip();
+    ctx.drawImage(m.el, cx0, cy0, cw, ch);
+    ctx.restore();
+  } else {
+    if(opts.gray){ try{ ctx.filter="grayscale(1)"; }catch(e){} }
+    var s=Math.max(w/m.w,h/m.h)*zoom;
+    var iw=m.w*s, ih=m.h*s;
+    var offX=((sl.imgX||0)/50)*Math.max(0,(iw-w)/2);
+    var baseY=(h-ih)/2;
+    /* برای عکس/ویدیوهای عمودی، کادر کمی بالاتر می‌شینه تا صورت/سر بریده نشه */
+    if(m.h>m.w && ih>h && !(sl.imgY)) baseY=(h-ih)*0.26;
+    var offY=((sl.imgY||0)/50)*Math.max(0,(ih-h)/2);
+    ctx.drawImage(m.el, x+(w-iw)/2+offX, y+baseY+offY, iw, ih);
+  }
+  try{ ctx.filter="none"; }catch(e){}
+  ctx.restore();
+  return true;
 }
 function nearestWeight(weights,w){
   var best=weights[0];
@@ -2405,9 +2483,8 @@ function drawSmart(ctx,W,H,sl,index,total,preview,scale){
     ctx.fillRect(0,0,W,H);
   }
   var framedTypes=["barcode","photocard","polaroid","money","stripe","ribbon","giant-gradient","outline-type","giant-letter","lined","dark-glass","bento-grid","swiss-editorial","dev-terminal","x-thread","neo-brutal","aurora-mesh","breaking-news","notion-clean","split-screen","metric-focus","warm-editorial"];
-  if(sl.img && sl.kind!=="title" && framedTypes.indexOf(type)===-1){
-    var geo=imgGeom(sl,W,H);
-    ctx.drawImage(sl.img,geo.x,geo.y,geo.iw,geo.ih);
+  if(getSlideMedia(sl) && sl.kind!=="title" && framedTypes.indexOf(type)===-1){
+    drawFittedMedia(ctx,sl,0,0,W,H,{forceMode:"cover",ignoreOpacity:true});
     if(sl.bg){
       ctx.save(); ctx.globalAlpha=.88;
       drawBackground(ctx,W,H,sl.bg);
@@ -2831,7 +2908,7 @@ function drawSmart(ctx,W,H,sl,index,total,preview,scale){
     opts=opts||{};
     var r=opts.radius!=null?opts.radius:24;
     var heroMode=sl.heroMode||"";
-    var hasPhoto=!!(sl.img && sl.img.complete && sl.img.naturalWidth);
+    var hasPhoto=!!getSlideMedia(sl);
     var hasLogo=!!(sl.logoImg && sl.logoImg.complete && sl.logoImg.naturalWidth);
     var symKind=symbolKind(v.symbol||"");
     var symIcon=symKind.indexOf("icon:")===0 ? iconById(symKind.slice(5)) : null;
@@ -2848,12 +2925,7 @@ function drawSmart(ctx,W,H,sl,index,total,preview,scale){
     }
     ctx.beginPath(); ctx.roundRect(-w/2,-h/2,w,h,r); ctx.clip();
     if(hasPhoto){
-      if(opts.gray){ try{ ctx.filter="grayscale(1)"; }catch(e){} }
-      var iw=sl.img.width, ih=sl.img.height, s=Math.max(w/iw,h/ih);
-      var offX=((sl.imgX||0)/50)*Math.max(0,(iw*s-w)/2);
-      var offY=((sl.imgY||0)/50)*Math.max(0,(ih*s-h)/2);
-      ctx.drawImage(sl.img,-iw*s/2+offX,-ih*s/2+offY,iw*s,ih*s);
-      if(opts.gray){ try{ ctx.filter="none"; }catch(e){} }
+      drawFittedMedia(ctx,sl,-w/2,-h/2,w,h,{gray:!!opts.gray});
     } else if(isSmartFilled){
       var darkCard = opts.polaroid ? false : (sl.bg && bgLuminance(sl.bg)<0.45);
       var bgGrad=ctx.createLinearGradient(-w/2,-h/2,w/2,h/2);
@@ -3048,9 +3120,8 @@ function drawSmart(ctx,W,H,sl,index,total,preview,scale){
     ctx.translate(cx+vDx,otop+h*0.42+vDy);
     ctx.scale(vSc,vSc);
     ctx.translate(-cx,-(otop+h*0.42));
-    if(sl.img && sl.img.complete && sl.img.naturalWidth){
-      var iw=sl.img.width, ih=sl.img.height, s=Math.max(W/iw,h/ih);
-      ctx.drawImage(sl.img,(W-iw*s)/2,otop-((ih*s-h)/2),iw*s,ih*s);
+    if(getSlideMedia(sl)){
+      drawFittedMedia(ctx,sl,0,otop,W,h,{});
       var bgC=(sl.bg&&sl.bg.color)||(sl.bg&&sl.bg.to)||"#146288";
       var fg=ctx.createLinearGradient(0,otop+h*0.52,0,obot);
       fg.addColorStop(0,hexA(bgC,0)); fg.addColorStop(1,hexA(bgC,1));
@@ -3179,7 +3250,7 @@ function drawSmart(ctx,W,H,sl,index,total,preview,scale){
     } else if(type==="barcode"){
       var bcLabel=(v.badge||sl.brandLabel||"محمد زمانی").slice(0,18);
       if(isMain){
-        if(sl.img && sl.img.complete && sl.img.naturalWidth){
+        if(getSlideMedia(sl)){
           var mbH=Math.min(h*0.86,340), mbW=Math.min(CW*0.76,mbH*1.35);
           photoFrame(cx,cy-14,mbW,mbH,{gray:true,radius:18});
           drawBarcodeStrip(cx,y+h-48,Math.min(CW*0.72,540),78,v.badge||("اسلاید "+faNum(index+1)),-0.015);
@@ -3206,7 +3277,7 @@ function drawSmart(ctx,W,H,sl,index,total,preview,scale){
         emptyFrame(cx-255,cy,210,Math.min(270,h*0.74),-0.10);
         emptyFrame(cx+255,cy,210,Math.min(270,h*0.74),0.10);
         var cW=380, cH=Math.min(340,h*0.88);
-        if(sl.img && sl.img.complete && sl.img.naturalWidth){
+        if(getSlideMedia(sl)){
           photoFrame(cx,cy,cW,cH,{radius:34,pinkFade:true});
           if(v.symbol && v.symbol.trim()) drawDynamicBadge(cx-cW/2+14,cy-cH/2+24,52,v.symbol,"#ffffff");
         } else {
@@ -3232,7 +3303,7 @@ function drawSmart(ctx,W,H,sl,index,total,preview,scale){
     } else if(type==="polaroid"){
       if(isMain){
         var mpH=Math.min(h*0.74,290), mpW=mpH*1.08;
-        if(sl.img && sl.img.complete && sl.img.naturalWidth){
+        if(getSlideMedia(sl)){
           ctx.save(); ctx.translate(cx,cy-14); ctx.rotate(-0.06);
           photoFrame(0,0,mpW,mpH,{polaroid:true,radius:6});
           drawPixelGlasses(mpW*0.30,-mpH*0.48,116);
@@ -3264,7 +3335,7 @@ function drawSmart(ctx,W,H,sl,index,total,preview,scale){
       drawPlayBtn(cx-390,y+h-90,130,-0.08);
       drawPlayBtn(cx+380,y+h-95,130,0.08);
       if(isMain){
-        if(sl.img && sl.img.complete && sl.img.naturalWidth){
+        if(getSlideMedia(sl)){
           var mmH=Math.min(h*0.86,330), mmW=Math.min(CW*0.64,mmH*1.3);
           photoFrame(cx,cy,mmW,mmH,{radius:22});
           if(v.symbol && v.symbol.trim()) drawDynamicBadge(cx+mmW/2-10,cy+mmH/2-22,50,v.symbol,"#140000");
@@ -3291,7 +3362,7 @@ function drawSmart(ctx,W,H,sl,index,total,preview,scale){
     } else if(type==="stripe"){
       if(isMain){
         var sw2=420, sh2=Math.min(340,h*0.86);
-        if(sl.img && sl.img.complete && sl.img.naturalWidth){
+        if(getSlideMedia(sl)){
           photoFrame(cx,cy,sw2,sh2,{radius:22});
           ctx.strokeStyle=accent; ctx.lineWidth=6;
           ctx.beginPath(); ctx.roundRect(cx-sw2/2,cy-sh2/2,sw2,sh2,22); ctx.stroke();
@@ -3321,7 +3392,7 @@ function drawSmart(ctx,W,H,sl,index,total,preview,scale){
       rtf.lines.forEach(function(l,i){ ctx.fillText(l,cx,cy-(isMain?10:h*0.18)+i*rtf.size); });
       ctx.restore();
       if(isMain){
-        if(sl.img && sl.img.complete && sl.img.naturalWidth){
+        if(getSlideMedia(sl)){
           var rmH=Math.min(h*0.78,310), rmW=Math.min(CW*0.64,rmH*1.3);
           photoFrame(cx,cy-18,rmW,rmH,{radius:14});
           if(v.symbol && v.symbol.trim()) drawDynamicBadge(cx-rmW/2+12,cy-rmH/2+12,48,v.symbol,"#922B21");
@@ -3345,7 +3416,7 @@ function drawSmart(ctx,W,H,sl,index,total,preview,scale){
         setFont(ctx,gtf.size,900,"title");
         ctx.fillStyle=accent; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.direction="rtl";
         ctx.globalAlpha=0.14; ctx.fillText(gtf.lines[0]||"",cx,cy); ctx.globalAlpha=1;
-        if(sl.img && sl.img.complete && sl.img.naturalWidth){
+        if(getSlideMedia(sl)){
           var mgH=Math.min(h*0.86,320), mgW=Math.min(CW*0.64,mgH*1.3);
           photoFrame(cx,cy,mgW,mgH,{radius:26});
           ctx.strokeStyle=accent; ctx.lineWidth=5;
@@ -3369,7 +3440,7 @@ function drawSmart(ctx,W,H,sl,index,total,preview,scale){
         ctx.strokeStyle="rgba(255,255,255,.16)"; ctx.lineWidth=4;
         ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.direction="rtl";
         ctx.strokeText(faNum(index+1),cx+240,cy);
-        if(sl.img && sl.img.complete && sl.img.naturalWidth){
+        if(getSlideMedia(sl)){
           var omH=Math.min(h*0.86,320), omW=Math.min(CW*0.64,omH*1.3);
           photoFrame(cx,cy,omW,omH,{radius:20});
           if(v.symbol && v.symbol.trim()) drawDynamicBadge(cx-omW/2+14,cy-omH/2+20,48,v.symbol,"#146288");
@@ -3378,9 +3449,8 @@ function drawSmart(ctx,W,H,sl,index,total,preview,scale){
           ctx.beginPath(); ctx.arc(cx,cy,Math.min(165,h*0.42),0,Math.PI*2); ctx.stroke();
           drawSymbol(ctx,v.symbol||"لامپ",cx,cy,Math.min(230,h*0.64),"#ffffff");
         }
-      } else if(sl.img && sl.img.complete && sl.img.naturalWidth){
-        var oiw=sl.img.width, oih=sl.img.height, os=Math.max(W/oiw,h/oih);
-        ctx.drawImage(sl.img,(W-oiw*os)/2,y-((oih*os-h)/2),oiw*os,oih*os);
+      } else if(getSlideMedia(sl)){
+        drawFittedMedia(ctx,sl,0,y,W,h,{});
         var bgC=(sl.bg&&sl.bg.color)||(sl.bg&&sl.bg.to)||"#146288";
         var fg=ctx.createLinearGradient(0,y+h*0.5,0,y+h);
         fg.addColorStop(0,hexA(bgC,0)); fg.addColorStop(1,hexA(bgC,1));
@@ -3399,7 +3469,7 @@ function drawSmart(ctx,W,H,sl,index,total,preview,scale){
       ctx.fillText(letter,0,0);
       ctx.restore();
       if(isMain){
-        if(sl.img && sl.img.complete && sl.img.naturalWidth){
+        if(getSlideMedia(sl)){
           var glH=Math.min(h*0.86,320), glW=Math.min(CW*0.64,glH*1.3);
           photoFrame(cx,cy,glW,glH,{radius:28});
           if(v.symbol && v.symbol.trim()) drawDynamicBadge(cx+glW/2-12,cy-glH/2+20,48,v.symbol,"#0466B1");
@@ -3422,7 +3492,7 @@ function drawSmart(ctx,W,H,sl,index,total,preview,scale){
         setFont(ctx,lf.size,900,"title");
         ctx.fillStyle=accent; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.direction="rtl";
         ctx.globalAlpha=0.16; ctx.fillText(lf.lines[0]||"",cx,cy); ctx.globalAlpha=1;
-        if(sl.img && sl.img.complete && sl.img.naturalWidth){
+        if(getSlideMedia(sl)){
           var lnH=Math.min(h*0.84,320), lnW=Math.min(CW*0.64,lnH*1.3);
           photoFrame(cx,cy,lnW,lnH,{radius:14});
           ctx.strokeStyle="#171717"; ctx.lineWidth=4;
@@ -3481,7 +3551,7 @@ function drawSmart(ctx,W,H,sl,index,total,preview,scale){
       ctx.fillStyle="#0D1117"; ctx.strokeStyle="#30363D"; ctx.lineWidth=3;
       ctx.beginPath(); ctx.roundRect(cx-tw/2,cy-th/2,tw,th,22); ctx.fill(); ctx.stroke();
       ctx.restore();
-      if(sl.img && sl.img.complete && sl.img.naturalWidth){
+      if(getSlideMedia(sl)){
         photoFrame(cx,cy,tw-36,th-36,{radius:14});
       } else if(sl.logoImg && sl.logoImg.complete && sl.logoImg.naturalWidth){
         photoFrame(cx,cy,Math.min(tw-48,380),Math.min(th-48,320),{radius:20});
@@ -3542,7 +3612,7 @@ function drawSmart(ctx,W,H,sl,index,total,preview,scale){
       photoFrame(cx,cy,spw-36,sph-36,{radius:22});
     } else if(type==="metric-focus"){
       var mfw=CW-24, mfh=Math.min(h-16,400);
-      if(sl.img && sl.img.complete && sl.img.naturalWidth){
+      if(getSlideMedia(sl)){
         photoFrame(cx,cy-28,mfw-30,mfh-96,{radius:24});
       } else {
         var metricStr=v.badge||faNum((index+1)*24)+"٪";
@@ -3874,11 +3944,8 @@ function draw(ctx,W,H,sl,index,total,preview,scale){
     g.addColorStop(0,t.stops[0]); g.addColorStop(.55,t.stops[1]); g.addColorStop(1,t.stops[2]);
     ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
   }
-  if(sl.img){
-    var geo=imgGeom(sl,W,H);
-    ctx.globalAlpha=Math.max(0,Math.min(100,sl.imgOpacity==null?100:sl.imgOpacity))/100;
-    ctx.drawImage(sl.img,geo.x,geo.y,geo.iw,geo.ih);
-    ctx.globalAlpha=1;
+  if(getSlideMedia(sl)){
+    drawFittedMedia(ctx,sl,0,0,W,H,{});
     ctx.fillStyle="rgba(4,12,28,"+(sl.dark/100)+")"; ctx.fillRect(0,0,W,H);
   } else if(!sl.bg) {
     ctx.strokeStyle=t.accent; ctx.globalAlpha=.16; ctx.lineWidth=2;
@@ -3886,7 +3953,7 @@ function draw(ctx,W,H,sl,index,total,preview,scale){
     [110,190].forEach(function(r){ ctx.beginPath(); ctx.arc(30,H-30,r,0,Math.PI*2); ctx.stroke(); });
     ctx.globalAlpha=1;
   }
-  var onImg = sl.img && (sl.imgOpacity==null?100:sl.imgOpacity) >= 45;
+  var onImg = !!getSlideMedia(sl) && (sl.imgOpacity==null?100:sl.imgOpacity) >= 45;
   var ink = sl.titleColor || (onImg ? "#ffffff" : t.ink);
   var muted = sl.bodyColor || (onImg ? "rgba(255,255,255,.85)" : t.muted);
   var panel = onImg ? "rgba(255,255,255,.12)" : t.panel;
@@ -4130,7 +4197,7 @@ var cv=$("cv"), ctx=cv.getContext("2d");
 function render(){
   var f=FORMATS[state.format];
   cv.width=f.w; cv.height=f.h;
-  cv.className=f.cls+(slide().img?" has-img":"")+((slide().elements||[]).length?" has-el":"");
+  cv.className=f.cls+(hasSlideMedia(slide())?" has-img":"")+((slide().elements||[]).length?" has-el":"");
   draw(ctx,f.w,f.h,slide(),state.cur,state.slides.length,true,1);
 }
 var tplBox=$("templates");
@@ -4366,7 +4433,7 @@ $("btn-resettext").addEventListener("click",function(){
   slide().textDx=0; slide().textDy=0; syncTextPosControls(); render();
 });
 function syncDragMode(){
-  var hasImg=!!slide().img;
+  var hasImg=hasSlideMedia(slide());
   if(state.dragMode==="img" && !hasImg) state.dragMode="text";
   $("drag-mode").querySelectorAll("button").forEach(function(b){
     b.setAttribute("aria-pressed", b.dataset.mode===state.dragMode?"true":"false");
@@ -4399,7 +4466,7 @@ function syncUI(){
   syncTextPosControls();
   syncDragMode();
   syncElementControls();
-  $("img-tools").hidden=!sl.img;
+  $("img-tools").hidden=!hasSlideMedia(sl); syncMediaFitUI();
   var box=$("slides"); box.innerHTML="";
   state.slides.forEach(function(s,i){
     var b=document.createElement("button");
@@ -4476,25 +4543,172 @@ IMG_SLIDERS.forEach(function(cfg){
     render();
   });
 });
+var videoRafId=0;
+function stopVideoLoop(){
+  if(videoRafId){ cancelAnimationFrame(videoRafId); videoRafId=0; }
+}
+function ensureVideoLoop(){
+  var sl=slide();
+  if(sl && sl.video && !sl.video.paused && !sl.video.ended){
+    if(!videoRafId){
+      var tick=function(){
+        var curSl=slide();
+        if(!curSl || !curSl.video || curSl.video.paused){ videoRafId=0; return; }
+        render();
+        var dur=curSl.video.duration||0;
+        if(dur>0 && $("in-vidtime")){
+          $("in-vidtime").value=Math.round((curSl.video.currentTime/dur)*1000);
+          $("out-vidtime").textContent=faNum(curSl.video.currentTime.toFixed(1))+" ثانیه";
+        }
+        videoRafId=requestAnimationFrame(tick);
+      };
+      videoRafId=requestAnimationFrame(tick);
+    }
+  } else {
+    stopVideoLoop();
+  }
+}
+function clearSlideVideo(sl){
+  if(sl && sl.video){
+    try{ sl.video.pause(); }catch(e){}
+    if(sl.videoUrl){ try{ URL.revokeObjectURL(sl.videoUrl); }catch(e){} sl.videoUrl=null; }
+    sl.video=null;
+  }
+  stopVideoLoop();
+}
+function syncMediaFitUI(){
+  var sl=slide();
+  var fit=sl.imgFit||"smart";
+  if($("img-fit-mode")){
+    $("img-fit-mode").querySelectorAll("button").forEach(function(b){
+      b.setAttribute("aria-pressed", b.dataset.fit===fit?"true":"false");
+    });
+  }
+  var hasVid=!!(sl && sl.video);
+  if($("video-tools")) $("video-tools").hidden=!hasVid;
+  if(hasVid && $("btn-vid-toggle")){
+    $("btn-vid-toggle").textContent=sl.video.paused?"پخش ویدیو":"توقف ویدیو";
+    var dur=sl.video.duration||0;
+    if(dur>0){
+      $("in-vidtime").value=Math.round((sl.video.currentTime/dur)*1000);
+      $("out-vidtime").textContent=faNum(sl.video.currentTime.toFixed(1))+" ثانیه";
+    }
+    ensureVideoLoop();
+  } else {
+    stopVideoLoop();
+  }
+}
+if($("img-fit-mode")){
+  $("img-fit-mode").querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click",function(){
+      slide().imgFit=b.dataset.fit;
+      syncMediaFitUI(); render();
+    });
+  });
+}
+if($("btn-vid-toggle")){
+  $("btn-vid-toggle").addEventListener("click",function(){
+    var sl=slide(); if(!sl.video) return;
+    if(sl.video.paused){
+      sl.video.play().then(function(){ syncMediaFitUI(); }).catch(function(){});
+    } else {
+      sl.video.pause(); syncMediaFitUI(); render();
+    }
+  });
+}
+if($("in-vidtime")){
+  $("in-vidtime").addEventListener("input",function(e){
+    var sl=slide(); if(!sl.video || !sl.video.duration) return;
+    sl.video.pause();
+    sl.video.currentTime=(+e.target.value/1000)*sl.video.duration;
+    $("out-vidtime").textContent=faNum(sl.video.currentTime.toFixed(1))+" ثانیه";
+    $("btn-vid-toggle").textContent="پخش ویدیو";
+  });
+}
+if($("btn-vid-export")){
+  $("btn-vid-export").addEventListener("click",function(){
+    var sl=slide();
+    if(!sl.video){ showToast("این اسلاید ویدیو نداره"); return; }
+    if(!cv.captureStream || typeof MediaRecorder==="undefined"){
+      showToast("مرورگر این دستگاه خروجی ویدیو مستقیم رو پشتیبانی نمی‌کنه؛ از دانلود عکس استفاده کن");
+      return;
+    }
+    var btn=$("btn-vid-export");
+    btn.disabled=true; btn.textContent="در حال ضبط...";
+    showToast("در حال آماده‌سازی ویدیو متناسب با قالب...");
+    var mimeTypes=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"];
+    var chosenMime="";
+    for(var mi=0;mi<mimeTypes.length;mi++){
+      if(MediaRecorder.isTypeSupported(mimeTypes[mi])){ chosenMime=mimeTypes[mi]; break; }
+    }
+    var stream=cv.captureStream(30);
+    var rec=chosenMime ? new MediaRecorder(stream,{mimeType:chosenMime,videoBitsPerSecond:6000000}) : new MediaRecorder(stream);
+    var chunks=[];
+    rec.ondataavailable=function(ev){ if(ev.data && ev.data.size) chunks.push(ev.data); };
+    rec.onstop=function(){
+      btn.disabled=false; btn.textContent="خروجی ویدیو";
+      var ext=chosenMime.indexOf("mp4")!==-1?"mp4":"webm";
+      var blob=new Blob(chunks,{type:chosenMime||"video/webm"});
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement("a");
+      a.href=url; a.download="instasho-slide-"+(state.cur+1)+"."+ext;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); },15000);
+      showToast("ویدیو با ابعاد دقیق قالب دانلود شد");
+    };
+    var durMs=Math.min(15000, Math.max(2500, Math.round((sl.video.duration||5)*1000)));
+    sl.video.currentTime=0;
+    sl.video.play().then(function(){
+      ensureVideoLoop();
+      rec.start();
+      setTimeout(function(){ if(rec.state==="recording") rec.stop(); }, durMs);
+    }).catch(function(){
+      btn.disabled=false; btn.textContent="خروجی ویدیو";
+      showToast("پخش ویدیو برای ضبط ممکن نشد");
+    });
+  });
+}
 $("in-image").addEventListener("change",function(e){
   var file=e.target.files && e.target.files[0];
   if(!file) return;
-  var img=new Image();
   var objUrl=URL.createObjectURL(file);
-  img.onload=function(){
-    var sl=slide();
-    sl.img=img; sl.imgOpacity=100; sl.imgZoom=100; sl.imgX=0; sl.imgY=0;
-    URL.revokeObjectURL(objUrl);
-    syncUI(); render();
-  };
-  img.onerror=function(){ URL.revokeObjectURL(objUrl); showToast("این فایل عکس قابل‌خوندن نیست"); };
-  img.src=objUrl;
+  if(file.type && file.type.indexOf("video/")===0){
+    var vid=document.createElement("video");
+    vid.muted=true; vid.loop=true; vid.playsInline=true; vid.preload="auto";
+    vid.setAttribute("playsinline",""); vid.setAttribute("muted","");
+    vid.onloadeddata=function(){
+      var sl=slide();
+      clearSlideVideo(sl);
+      sl.img=null; sl.video=vid; sl.videoUrl=objUrl;
+      sl.imgFit="smart"; sl.imgOpacity=100; sl.imgZoom=100; sl.imgX=0; sl.imgY=0;
+      vid.play().catch(function(){});
+      syncUI(); render();
+      showToast("ویدیو اضافه شد و ابعادش خودکار با قالب تنظیم شد");
+    };
+    vid.onseeked=function(){ render(); };
+    vid.onerror=function(){ URL.revokeObjectURL(objUrl); showToast("این فایل ویدیو قابل‌خوندن نیست"); };
+    vid.src=objUrl;
+  } else {
+    var img=new Image();
+    img.onload=function(){
+      var sl=slide();
+      clearSlideVideo(sl);
+      sl.img=img; sl.imgFit="smart"; sl.imgOpacity=100; sl.imgZoom=100; sl.imgX=0; sl.imgY=0;
+      URL.revokeObjectURL(objUrl);
+      syncUI(); render();
+      showToast("عکس اضافه شد و ابعادش خودکار با قالب تنظیم شد");
+    };
+    img.onerror=function(){ URL.revokeObjectURL(objUrl); showToast("این فایل قابل‌خوندن نیست"); };
+    img.src=objUrl;
+  }
   e.target.value="";
 });
 $("btn-resetcrop").addEventListener("click",function(){
-  var sl=slide(); sl.imgZoom=100; sl.imgX=0; sl.imgY=0; syncUI(); render();
+  var sl=slide(); sl.imgFit="smart"; sl.imgZoom=100; sl.imgX=0; sl.imgY=0; syncUI(); render();
 });
-$("btn-rmimg").addEventListener("click",function(){ slide().img=null; syncUI(); render(); });
+$("btn-rmimg").addEventListener("click",function(){
+  var sl=slide(); clearSlideVideo(sl); sl.img=null; syncUI(); render();
+});
 /* drag an element to move it, or drag the photo on the preview to crop */
 var drag=null, elDrag=null, textDrag=null;
 function canvasPoint(e){
@@ -4515,7 +4729,7 @@ cv.addEventListener("pointerdown",function(e){
       return;
     }
   }
-  if(state.dragMode==="img" && slide().img){
+  if(state.dragMode==="img" && hasSlideMedia(slide())){
     drag={x:e.clientX,y:e.clientY,imgX:slide().imgX||0,imgY:slide().imgY||0};
   } else if(state.dragMode==="frame"){
     frameDrag={x:e.clientX,y:e.clientY,dx:slide().visualDx||0,dy:slide().visualDy||0};
