@@ -493,6 +493,61 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
 .ai-count-bar span{font-size:13px;font-weight:800;color:var(--muted)}
 .sheet-item video{display:block;width:min(100%,340px);height:auto;margin:0 auto 12px;border-radius:14px;box-shadow:var(--shadow);background:#000}
 </style>
+
+<style id="v5-clean-ux">
+/* --- Calm, focused, uncluttered mobile-first workspace --- */
+.topbar{padding:8px 12px;gap:8px;min-height:54px}
+.brand{font-size:16px}
+.brand span{display:inline !important}
+.stage-wrap{padding:10px 12px 8px;gap:8px}
+.navrow{gap:8px;background:color-mix(in srgb,var(--panel) 82%,transparent);padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
+.nav-arrow{width:34px;height:34px;box-shadow:none;background:transparent;border-color:transparent}
+.nav-arrow:hover{background:var(--panel2)}
+.slide-counter-pill{font-size:12px;font-weight:800;color:var(--muted);padding:0 6px;white-space:nowrap;border-inline-start:1px solid var(--line)}
+.stage-foot{width:min(100%,420px)}
+.dragmode .seg{background:color-mix(in srgb,var(--panel) 78%,transparent);padding:3px;border-radius:12px;border:1px solid var(--line);gap:4px}
+.dragmode .seg button{min-height:32px;font-size:11.5px;border:0;background:transparent;border-radius:9px;color:var(--muted);padding:2px 8px}
+.dragmode .seg button[aria-pressed="true"]{background:var(--panel);color:var(--accent);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+
+/* --- Collapsible progressive-disclosure accordions --- */
+details.acc-box{
+  border:1px solid var(--line);background:var(--panel2);border-radius:15px;
+  margin-top:12px;overflow:hidden;
+}
+details.acc-box > summary{
+  list-style:none;cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:800;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  user-select:none;color:var(--ink);
+}
+details.acc-box > summary::-webkit-details-marker{display:none}
+details.acc-box > summary::after{
+  content:"▾";font-size:14px;color:var(--muted);transition:transform .18s;
+}
+details.acc-box[open] > summary::after{transform:rotate(180deg)}
+details.acc-box[open] > summary{border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--accent) 5%,var(--panel2))}
+.acc-inner{padding:14px}
+.acc-inner .section{margin-top:0;padding-top:0;border-top:0}
+.acc-inner .text-pos{border-top:0;margin-top:0;padding-top:0}
+
+/* --- Cleaner grouped "More / Tools" menu --- */
+.tools-group-title{font-size:12px;font-weight:800;color:var(--muted);margin:16px 2px 8px}
+.tools-group-title:first-child{margin-top:0}
+.more-grid{grid-template-columns:repeat(3,1fr);gap:9px}
+.more-btn{min-height:82px;font-size:13px;border-radius:15px;gap:6px}
+.more-btn svg{width:24px;height:24px}
+
+/* --- Quick photo bar inside Text panel --- */
+.quick-media-row{
+  display:flex;gap:8px;align-items:center;margin:12px 0 4px;
+  padding:10px;border-radius:14px;border:1px dashed var(--line);background:var(--panel2);
+}
+.quick-media-row .filebtn{flex:1;min-height:42px;border:0;background:var(--panel);font-size:13px}
+.quick-media-row .btn{min-height:42px;padding:6px 12px;font-size:12.5px}
+
+/* --- Bottom bar 4 clean items --- */
+.bottom-bar .bar-btn{font-size:12px;min-height:64px}
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -501,7 +556,6 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
     <div class="brand"><i>✦</i><span>اینستاشو</span></div>
     <button type="button" class="top-btn icon-only" id="btn-undo" aria-label="برگشت" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
     <button type="button" class="top-btn icon-only" id="btn-redo" aria-label="تکرار" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
-    <button type="button" class="top-btn ai-quick" id="top-ai" aria-label="خبر جدید"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.6 4.4L17 10l-4.4 1.6L11 16l-1.6-4.4L5 10l4.4-1.6L11 4Z"/></svg><span>خبر جدید</span></button>
     <button type="button" class="top-btn primary" id="top-dl" aria-label="دانلود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>دانلود</span></button>
   </header>
 
@@ -516,6 +570,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
     <div class="navrow">
       <button type="button" class="nav-arrow" id="nav-prev" aria-label="اسلاید قبلی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
       <div class="dots" id="dots" role="tablist" aria-label="اسلایدها"></div>
+      <span class="slide-counter-pill" id="slide-counter-pill">۱ از ۶</span>
       <button type="button" class="nav-arrow" id="nav-next" aria-label="اسلاید بعدی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
     </div>
     <div class="stage-foot">
@@ -544,235 +599,137 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
     </div>
     <div class="panel-body" id="panel-body">
 
-      <div class="tool-panel" data-panel="carousels" hidden>
-        <div id="carousels"></div>
-        <div class="btnrow" style="margin-top:14px">
-          <button type="button" class="btn primary" id="proj-new">پروژه خالی جدید</button>
-          <button type="button" class="btn" id="proj-export">بکاپ (JSON)</button>
-        </div>
-        <div class="btnrow" style="margin-top:8px">
-          <label class="filebtn" for="proj-import" style="flex:1;min-height:46px">بازیابی بکاپ (JSON)</label>
-          <input type="file" id="proj-import" accept=".json,application/json" hidden>
-          <button type="button" class="btn" id="proj-reset" style="flex:0 0 auto">بازنشانی</button>
-        </div>
-        <p class="hint" style="margin-top:12px">همه تغییرات خودکار روی گوشی ذخیره می‌شه و با رفرش نمی‌پره.</p>
-      </div>
-
-      <div class="tool-panel" data-panel="templates" hidden>
-        <p class="hint" style="margin-bottom:14px">روی هر تمپلت بزن تا ظاهرش بلافاصله روی همین اسلایدهای فعلی (با حفظ متن‌ها و عکس‌های خودت) اعمال بشه.</p>
-        <div class="template-grid" id="template-cards"></div>
-        <button type="button" class="btn" id="tpl-new-sample" style="width:100%;margin-top:14px">ساخت کاروسل نمونه خام از تمپلت فعلی</button>
-      </div>
-
+      <!-- 1. ساخت کاروسل از خبر / متن (AI + مستقیم) -->
       <div class="tool-panel" data-panel="ai" hidden>
         <div class="seg seg2" id="ai-mode" style="margin-bottom:14px">
-          <button type="button" data-aimode="smart" aria-pressed="true">تحلیل هوشمند<small>با جمینای (۳ تا ۱۰ اسلاید)</small></button>
-          <button type="button" data-aimode="direct" aria-pressed="false">جایگذاری مستقیم<small>آفلاین و دقیق بدون تغییر متن</small></button>
+          <button type="button" data-aimode="smart" aria-pressed="true">تحلیل هوشمند<small>خلاصه‌سازی و ساخت با جمینای</small></button>
+          <button type="button" data-aimode="direct" aria-pressed="false">جایگذاری مستقیم<small>متن آماده رو عیناً بذار</small></button>
         </div>
-        <label class="f"><span>تمپلت کاروسل</span>
+
+        <label class="f"><span>۱. ظاهر و تمپلت</span>
           <select id="ai-template"></select></label>
-        <label class="f"><span id="ai-text-label">متن خبر، مقاله یا دستور ساخت کاروسل</span>
-          <textarea id="ai-text" rows="7" placeholder="متن خبر رو اینجا بچسبون... (اگه توی متن بگی مثلا «۸ اسلاید بساز»، طبق همون می‌سازه)"></textarea></label>
-        <div class="ai-media-box">
-          <label class="filebtn" for="ai-media-input" style="min-height:44px;font-size:13.5px">افزودن عکس یا ویدیو برای این خبر (اختیاری)</label>
-          <input type="file" id="ai-media-input" accept="image/*,video/*" multiple hidden>
-          <div class="ai-media-strip" id="ai-media-list" hidden></div>
-          <p class="hint" style="margin-top:8px;font-size:12px">می‌تونی یه دونه یا چند تا عکس/ویدیو انتخاب کنی؛ موقع ساخت کاروسل به ترتیب و با تطبیق خودکار ابعاد روی اسلایدها می‌شینن (توی مرحله بازبینی هم برای هر اسلاید جدا قابل تغییرن).</p>
-        </div>
-        <div id="ai-smart-opts">
-          <label class="f"><span>تعداد اسلایدها</span>
-            <select id="ai-count">
-              <option value="auto" selected>خودکار بر اساس متن و دستور داخل متن (۳ تا ۱۰ اسلاید)</option>
-              <option value="3">۳ اسلاید</option>
-              <option value="4">۴ اسلاید</option>
-              <option value="5">۵ اسلاید</option>
-              <option value="6">۶ اسلاید</option>
-              <option value="7">۷ اسلاید</option>
-              <option value="8">۸ اسلاید</option>
-              <option value="9">۹ اسلاید</option>
-              <option value="10">۱۰ اسلاید</option>
-            </select></label>
-          <label class="f"><span>کلید API جمینای</span>
-            <input type="password" id="ai-key" autocomplete="off" dir="ltr" placeholder="AIza..."></label>
-          <p class="hint" style="margin-bottom:12px">کلید فقط تو مرورگر خودت ذخیره می‌شه و فقط برای فراخوانی API گوگل استفاده می‌شه.</p>
-          <div class="btnrow">
-            <button type="button" class="btn primary" id="ai-analyze">تحلیل کن</button>
-            <button type="button" class="btn" id="ai-delkey">حذف کلید</button>
+
+        <label class="f"><span id="ai-text-label">۲. متن خبر یا اسلایدها</span>
+          <textarea id="ai-text" rows="6" placeholder="متن خبر یا اسلایدهای آماده رو اینجا بچسبون..."></textarea></label>
+
+        <details class="acc-box" id="acc-ai-media">
+          <summary>+ افزودن عکس یا ویدیو (اختیاری)</summary>
+          <div class="acc-inner">
+            <label class="filebtn" for="ai-media-input" style="min-height:44px;font-size:13.5px">انتخاب عکس یا ویدیو از گالری</label>
+            <input type="file" id="ai-media-input" accept="image/*,video/*" multiple hidden>
+            <div class="ai-media-strip" id="ai-media-list" hidden></div>
+            <p class="hint" style="margin-top:8px;font-size:12px">فایل‌ها به ترتیب روی اسلایدها قرار می‌گیرن.</p>
           </div>
+        </details>
+
+        <div id="ai-smart-opts" style="margin-top:12px">
+          <details class="acc-box" id="acc-ai-settings">
+            <summary>تنظیمات تعداد اسلاید و کلید API جمینای</summary>
+            <div class="acc-inner">
+              <label class="f"><span>تعداد اسلایدها</span>
+                <select id="ai-count">
+                  <option value="auto" selected>خودکار (۳ تا ۱۰ اسلاید)</option>
+                  <option value="3">۳ اسلاید</option>
+                  <option value="4">۴ اسلاید</option>
+                  <option value="5">۵ اسلاید</option>
+                  <option value="6">۶ اسلاید</option>
+                  <option value="7">۷ اسلاید</option>
+                  <option value="8">۸ اسلاید</option>
+                  <option value="9">۹ اسلاید</option>
+                  <option value="10">۱۰ اسلاید</option>
+                </select></label>
+              <label class="f"><span>کلید API جمینای</span>
+                <input type="password" id="ai-key" autocomplete="off" dir="ltr" placeholder="AIza..."></label>
+              <button type="button" class="btn" id="ai-delkey" style="width:100%">حذف کلید ذخیره‌شده</button>
+            </div>
+          </details>
+          <button type="button" class="btn primary" id="ai-analyze" style="width:100%;min-height:52px;margin-top:14px">تحلیل و آماده‌سازی اسلایدها</button>
         </div>
-        <div id="ai-direct-opts" hidden>
-          <label class="toggle-row"><span>حذف خودکار ایموجی‌ها از روی اسلاید</span><input type="checkbox" id="direct-strip-emoji"></label>
-          <label class="toggle-row"><span>افزودن اسلاید پایانی «اینو سیو کن»</span><input type="checkbox" id="direct-add-cta"></label>
-          <button type="button" class="btn primary" id="ai-direct-parse" style="width:100%;min-height:52px;margin-top:6px">چیدمان مستقیم در اسلایدها (آنی و بدون API)</button>
+
+        <div id="ai-direct-opts" hidden style="margin-top:12px">
+          <label class="toggle-row"><span>حذف ایموجی‌ها از اسلاید</span><input type="checkbox" id="direct-strip-emoji"></label>
+          <label class="toggle-row"><span>افزودن اسلاید آخر «اینو سیو کن»</span><input type="checkbox" id="direct-add-cta"></label>
+          <button type="button" class="btn primary" id="ai-direct-parse" style="width:100%;min-height:52px;margin-top:8px">چیدمان مستقیم در اسلایدها</button>
         </div>
+
         <p class="ai-status" id="ai-status" role="status"></p>
+
         <div id="ai-review" hidden>
-          <label class="f" style="margin-top:16px"><span>تیتر کلی کاروسل</span>
+          <label class="f" style="margin-top:16px"><span>نام پروژه / تیتر کلی</span>
             <input type="text" id="ai-title" maxlength="90"></label>
           <div class="caption-box" id="ai-caption-box" hidden>
             <div class="caption-box-head">
-              <b>کپشن جداشده از متن</b>
+              <b>کپشن جداشده</b>
               <button type="button" class="btn" id="ai-copy-caption">کپی کپشن</button>
             </div>
             <textarea id="ai-caption" rows="4" aria-label="متن کپشن"></textarea>
           </div>
-          <p class="hint">اسلایدها رو بازبینی و ویرایش کن؛ «را»های متن با رنگ قرمز مشخص شدن. می‌تونی تا ۱۰ اسلاید کم یا زیاد کنی.</p>
+          <p class="hint">متن اسلایدها رو چک کن و در صورت نیاز ویرایش کن:</p>
           <div id="ai-slides"></div>
           <div class="ai-count-bar">
             <span id="ai-count-label"></span>
-            <button type="button" class="btn" id="ai-add-slide" style="flex:0 0 auto;min-height:42px;padding:6px 14px">+ افزودن اسلاید</button>
+            <button type="button" class="btn" id="ai-add-slide" style="flex:0 0 auto;min-height:42px;padding:6px 14px">+ اسلاید جدید</button>
           </div>
-          <button type="button" class="btn primary" id="ai-build" style="width:100%;margin-top:14px;min-height:54px">بساز</button>
+          <button type="button" class="btn primary" id="ai-build" style="width:100%;margin-top:14px;min-height:54px">ساخت نهایی کاروسل</button>
         </div>
       </div>
 
-      <div class="tool-panel" data-panel="slides" hidden>
-        <div class="slides" id="slides"></div>
-        <div class="btnrow" style="margin-top:14px">
-          <button type="button" class="btn primary" id="btn-add">اسلاید تازه</button>
-          <button type="button" class="btn" id="btn-dup">تکثیر</button>
-          <button type="button" class="btn" id="btn-del">حذف</button>
-        </div>
-        <div class="btnrow" style="margin-top:8px">
-          <button type="button" class="btn" id="btn-move-prev">انتقال به قبل ◀</button>
-          <button type="button" class="btn" id="btn-move-next">▶ انتقال به بعد</button>
-        </div>
-        <p class="hint" style="margin-top:12px">روی هر اسلاید بزن تا پیش‌نمایشش بیاد؛ ترتیب اسلایدها رو هم می‌تونی عوض کنی.</p>
-      </div>
-
-      <div class="tool-panel" data-panel="more" hidden>
-        <button type="button" class="font-hero" data-open="fonts">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20 12 4l7 16M7.6 14h8.8"/></svg>
-          <span>
-            <b>فونت</b>
-            <small>فونت تیتر و متن هر اسلاید، جدا از هم</small>
-          </span>
-        </button>
-        <div class="more-grid">
-          <button type="button" class="more-btn" data-open="carousels">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
-            پروژه‌ها
-          </button>
-          <button type="button" class="more-btn" data-open="icons">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><circle cx="16.5" cy="7.5" r="4.5"/><path d="M7 21l4.5-8L16 21H7Z"/></svg>
-            آیکون‌ها
-          </button>
-          <button type="button" class="more-btn" data-open="shapes">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><path d="M17.5 3 21 9h-7l3.5-6Z"/></svg>
-            عناصر/شکل‌ها
-          </button>
-          <button type="button" class="more-btn" data-open="background">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
-            پس‌زمینه
-          </button>
-          <button type="button" class="more-btn" data-open="brand">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
-            برند
-          </button>
-          <button type="button" class="more-btn" data-open="style">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="9.5" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="9.5" r="1" fill="currentColor"/><path d="M12 21c-1 0-1.6-.8-1.6-1.7 0-1.2 1-1.8 2.4-1.8H15a6 6 0 0 0 6-6"/></svg>
-            رنگ/استایل
-          </button>
-          <button type="button" class="more-btn" data-open="download">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-            دانلود
-          </button>
-        </div>
-      </div>
-
+      <!-- 2. ویرایش متن و عکس همین اسلاید -->
       <div class="tool-panel" data-panel="text" hidden>
-        <div class="section">
-          <h2>قالب اسلاید</h2>
-          <div class="grid-templates" id="templates"></div>
+        <label class="f" data-field="title"><span>تیتر اسلاید</span>
+          <textarea id="in-title" rows="2" maxlength="140"></textarea></label>
+        <label class="f" data-field="subtitle"><span>زیرتیتر <small>(توضیح کوتاه)</small></span>
+          <textarea id="in-subtitle" rows="2" maxlength="180"></textarea></label>
+        <label class="f" data-field="body"><span id="body-label">متن اصلی</span>
+          <textarea id="in-body" rows="4" maxlength="700"></textarea></label>
+        <label class="f" data-field="kicker"><span>برچسب کوچک بالا</span>
+          <input type="text" id="in-kicker" maxlength="40"></label>
+
+        <label class="f" data-field="items"><span>آیتم‌ها <small>هر خط یک مورد</small></span>
+          <textarea id="in-items" rows="5" maxlength="700"></textarea></label>
+
+        <div data-field="free">
+          <label class="f"><span>متن آزاد</span>
+            <textarea id="in-freeText" rows="6" maxlength="1500" placeholder="اینجا بنویس..."></textarea></label>
+          <label class="f"><span class="range-head">اندازه نوشته <output id="out-freeSize"></output></span>
+            <input type="range" id="in-freeSize" min="30" max="110" value="56"></label>
+          <div class="seg" id="free-align" style="margin-bottom:14px">
+            <button type="button" data-align="right" aria-pressed="false">راست‌چین</button>
+            <button type="button" data-align="center" aria-pressed="true">وسط‌چین</button>
+            <button type="button" data-align="left" aria-pressed="false">چپ‌چین</button>
+          </div>
+          <label class="f"><span>ضخامت نوشته</span>
+            <select id="in-freeWeight">
+              <option value="500">معمولی</option>
+              <option value="700" selected>پررنگ</option>
+              <option value="900">خیلی پررنگ</option>
+            </select></label>
         </div>
-        <div class="section">
-          <h2>متن اسلاید</h2>
-          <label class="f" data-field="kicker"><span>برچسب بالا</span>
-            <input type="text" id="in-kicker" maxlength="40"></label>
-          <label class="f" data-field="title"><span>تیتر</span>
-            <textarea id="in-title" rows="2" maxlength="140"></textarea></label>
-          <label class="f" data-field="subtitle"><span>زیرتیتر <small>توضیح کوتاه زیر تیتر</small></span>
-            <textarea id="in-subtitle" rows="2" maxlength="180"></textarea></label>
-          <label class="f" data-field="body"><span id="body-label">متن اصلی</span>
-            <textarea id="in-body" rows="5" maxlength="700"></textarea></label>
-          <div data-field="visual">
-            <p class="control-label" style="margin-top:0">مفهوم بصری اسلاید</p>
-            <div class="visual-row">
-              <label class="f"><span>نوع بصری</span>
-                <select id="in-visualType">
-                  <option value="giant-type">تایپوگرافی غول‌پیکر</option>
-                  <option value="selective-color">خاکستری با یک رنگ</option>
-                  <option value="symbolic-object">شیء نمادین</option>
-                  <option value="torn-paper">کاغذ پاره</option>
-                  <option value="barcode">کارت زرشکی (بارکد)</option>
-                  <option value="photocard">کارت آبی (قاب عکس)</option>
-                  <option value="polaroid">پولاروید آبی</option>
-                  <option value="money">دلار قرمز</option>
-                  <option value="stripe">نوار بنفش</option>
-                  <option value="ribbon">روبان قرمز (TOP 3)</option>
-                  <option value="giant-gradient">حروف آبی گرادیانی</option>
-                  <option value="outline-type">تایپ خطی (حروف توخالی)</option>
-                  <option value="giant-letter">حرف غول‌پیکر</option>
-                  <option value="lined">خطوط نارنجی</option>
-                  <option value="dark-glass">شیشه‌ای تاریک (Apple/Linear)</option>
-                  <option value="bento-grid">گرید بنتو</option>
-                  <option value="swiss-editorial">مجله‌ای سوئیسی</option>
-                  <option value="dev-terminal">ترمینال و کد</option>
-                  <option value="x-thread">کارت ترد ایکس</option>
-                  <option value="neo-brutal">نئوبروتالیسم زرد</option>
-                  <option value="aurora-mesh">شفق گرادیانی</option>
-                  <option value="breaking-news">خبر فوری تاریک</option>
-                  <option value="notion-clean">مینیمال نوشن</option>
-                  <option value="split-screen">دوقسمتی مدرن</option>
-                  <option value="metric-focus">آمار و اینفوگرافیک</option>
-                  <option value="warm-editorial">تحریریه گرم</option>
-                  <option value="icon">آیکون</option>
-                </select></label>
-              <label class="f"><span>رنگ تاکیدی</span>
-                <span class="accent-row">
-                  <input type="color" id="in-visualAccent" value="#ff5a1f" aria-label="رنگ تاکیدی">
-                  <output id="out-visualAccent">#FF5A1F</output>
-                </span></label>
-            </div>
-            <label class="f"><span>نماد یا شیء</span>
-              <input type="text" id="in-visualSymbol" maxlength="90" placeholder="مثل چشم، قفل، ذره‌بین، دوربین دوچشمی"></label>
-            <label class="f"><span>نکته چیدمان</span>
-              <input type="text" id="in-visualLayout" maxlength="140"></label>
+
+        <div data-field="compare">
+          <div class="row2">
+            <label class="f"><span>عنوان ستون اول</span>
+              <input type="text" id="in-leftTitle" maxlength="30"></label>
+            <label class="f"><span>عنوان ستون دوم</span>
+              <input type="text" id="in-rightTitle" maxlength="30"></label>
           </div>
-          <label class="f" data-field="items"><span>آیتم‌ها <small>هر خط یک آیتم، حداکثر ۶ تا</small></span>
-            <textarea id="in-items" rows="6" maxlength="700"></textarea></label>
-          <div data-field="free">
-            <label class="f"><span>متن آزاد <small>هر چی می‌خوای بنویس، خط‌ها همون‌طور که می‌نویسی میان</small></span>
-              <textarea id="in-freeText" rows="8" maxlength="1500" placeholder="اینجا آزادانه بنویس..."></textarea></label>
-            <label class="f"><span class="range-head">اندازه نوشته <output id="out-freeSize"></output></span>
-              <input type="range" id="in-freeSize" min="30" max="110" value="56"></label>
-            <label class="f"><span>چیدمان نوشته</span></label>
-            <div class="seg" id="free-align" style="margin-bottom:14px">
-              <button type="button" data-align="right" aria-pressed="false">راست‌چین</button>
-              <button type="button" data-align="center" aria-pressed="true">وسط‌چین</button>
-              <button type="button" data-align="left" aria-pressed="false">چپ‌چین</button>
-            </div>
-            <label class="f"><span>ضخامت نوشته</span>
-              <select id="in-freeWeight">
-                <option value="500">معمولی</option>
-                <option value="700" selected>پررنگ</option>
-                <option value="900">خیلی پررنگ</option>
-              </select></label>
-          </div>
-          <div data-field="compare">
-            <div class="row2">
-              <label class="f"><span>عنوان ستون اول</span>
-                <input type="text" id="in-leftTitle" maxlength="30"></label>
-              <label class="f"><span>عنوان ستون دوم</span>
-                <input type="text" id="in-rightTitle" maxlength="30"></label>
-            </div>
-            <label class="f"><span>آیتم‌های ستون اول <small>هر خط یک آیتم</small></span>
-              <textarea id="in-leftItems" rows="5" maxlength="500"></textarea></label>
-            <label class="f"><span>آیتم‌های ستون دوم <small>هر خط یک آیتم</small></span>
-              <textarea id="in-rightItems" rows="5" maxlength="500"></textarea></label>
-          </div>
-          <div class="text-pos">
-            <p class="control-label" style="margin-top:0">رنگ و اندازه متن</p>
+          <label class="f"><span>آیتم‌های ستون اول</span>
+            <textarea id="in-leftItems" rows="4" maxlength="500"></textarea></label>
+          <label class="f"><span>آیتم‌های ستون دوم</span>
+            <textarea id="in-rightItems" rows="4" maxlength="500"></textarea></label>
+        </div>
+
+        <!-- دکمه سریع عکس/ویدیو همین اسلاید -->
+        <div class="quick-media-row">
+          <label class="filebtn" for="in-image">تغییر عکس / ویدیو اسلاید</label>
+          <button type="button" class="btn" id="btn-next-photo" hidden>عکس بعدی</button>
+          <button type="button" class="btn" data-open="icons">تنظیم عکس و آیکون</button>
+        </div>
+
+        <!-- تنظیمات جمع‌شونده برای جلوگیری از شلوغی -->
+        <details class="acc-box">
+          <summary>رنگ و اندازه فونت این اسلاید</summary>
+          <div class="acc-inner">
             <div class="color-field" style="margin-bottom:6px">
               <span>رنگ تیتر</span>
               <output id="out-titleColor">پیش‌فرض</output>
@@ -791,82 +748,186 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
               <label class="f"><span class="range-head">اندازه متن <output id="out-bodyScale">۱۰۰٪</output></span>
                 <input type="range" id="in-bodyScale" min="60" max="140" value="100"></label>
             </div>
-            <div class="btnrow" style="margin-bottom:14px">
-              <button type="button" class="btn" id="btn-reset-colors">پیش‌فرض قالب</button>
+            <div class="btnrow">
+              <button type="button" class="btn" id="btn-reset-colors">پیش‌فرض</button>
               <button type="button" class="btn primary" id="btn-apply-text-style">اعمال به همه اسلایدها</button>
             </div>
           </div>
-          <div class="text-pos">
-            <p class="control-label" style="margin-top:0">جای متن (جدا از قاب)</p>
-            <label class="f"><span class="range-head">بالا و پایین متن <output id="out-texty"></output></span>
-              <input type="range" id="in-texty" aria-label="جای عمودی متن" min="-450" max="450" value="0"></label>
-            <label class="f"><span class="range-head">چپ و راست متن <output id="out-textx"></output></span>
-              <input type="range" id="in-textx" aria-label="جای افقی متن" min="-320" max="320" value="0"></label>
-            <button type="button" class="btn" id="btn-resettext" style="width:100%;margin-bottom:14px">برگرداندن متن به جای اول</button>
-          </div>
-          <div class="text-pos">
+        </details>
+
+        <details class="acc-box">
+          <summary>تنظیم دقیق جای متن و قاب</summary>
+          <div class="acc-inner">
+            <p class="control-label" style="margin-top:0">جای متن</p>
+            <div class="row2">
+              <label class="f"><span class="range-head">بالا/پایین <output id="out-texty"></output></span>
+                <input type="range" id="in-texty" aria-label="جای عمودی متن" min="-450" max="450" value="0"></label>
+              <label class="f"><span class="range-head">چپ/راست <output id="out-textx"></output></span>
+                <input type="range" id="in-textx" aria-label="جای افقی متن" min="-320" max="320" value="0"></label>
+            </div>
+            <button type="button" class="btn" id="btn-resettext" style="width:100%;margin-bottom:14px">برگرداندن جای متن</button>
+
             <p class="control-label" style="margin-top:0">جای و اندازه قاب تصویر/لوگو</p>
             <label class="f"><span class="range-head">اندازه قاب <output id="out-visscale">۱۰۰٪</output></span>
               <input type="range" id="in-visscale" aria-label="اندازه قاب" min="55" max="145" value="100"></label>
             <div class="row2">
-              <label class="f"><span class="range-head">بالا و پایین قاب <output id="out-visy">۰</output></span>
+              <label class="f"><span class="range-head">بالا/پایین <output id="out-visy">۰</output></span>
                 <input type="range" id="in-visy" aria-label="جای عمودی قاب" min="-450" max="450" value="0"></label>
-              <label class="f"><span class="range-head">چپ و راست قاب <output id="out-visx">۰</output></span>
+              <label class="f"><span class="range-head">چپ/راست <output id="out-visx">۰</output></span>
                 <input type="range" id="in-visx" aria-label="جای افقی قاب" min="-320" max="320" value="0"></label>
             </div>
-            <div class="btnrow">
-              <button type="button" class="btn" id="btn-resetvis">برگرداندن قاب</button>
-              <button type="button" class="btn" id="btn-next-photo" hidden>تعویض تصویر بعدی</button>
-              <label class="filebtn" for="in-image" style="flex:1;min-height:46px;font-size:13px">آپلود عکس/ویدیو</label>
+            <button type="button" class="btn" id="btn-resetvis" style="width:100%">برگرداندن جای قاب</button>
+          </div>
+        </details>
+
+        <details class="acc-box">
+          <summary>تغییر چیدمان و نماد بصری اسلاید</summary>
+          <div class="acc-inner">
+            <p class="control-label" style="margin-top:0">قالب اسلاید</p>
+            <div class="grid-templates" id="templates" style="margin-bottom:14px"></div>
+            <div data-field="visual">
+              <div class="visual-row">
+                <label class="f"><span>نوع بصری</span>
+                  <select id="in-visualType">
+                    <option value="giant-type">تایپوگرافی غول‌پیکر</option>
+                    <option value="selective-color">خاکستری با یک رنگ</option>
+                    <option value="symbolic-object">شیء نمادین</option>
+                    <option value="torn-paper">کاغذ پاره</option>
+                    <option value="barcode">کارت زرشکی (بارکد)</option>
+                    <option value="photocard">کارت آبی (قاب عکس)</option>
+                    <option value="polaroid">پولاروید آبی</option>
+                    <option value="money">دلار قرمز</option>
+                    <option value="stripe">نوار بنفش</option>
+                    <option value="ribbon">روبان قرمز (TOP 3)</option>
+                    <option value="giant-gradient">حروف آبی گرادیانی</option>
+                    <option value="outline-type">تایپ خطی</option>
+                    <option value="giant-letter">حرف غول‌پیکر</option>
+                    <option value="lined">خطوط نارنجی</option>
+                    <option value="dark-glass">شیشه‌ای تاریک</option>
+                    <option value="bento-grid">گرید بنتو</option>
+                    <option value="swiss-editorial">مجله‌ای سوئیسی</option>
+                    <option value="dev-terminal">ترمینال و کد</option>
+                    <option value="x-thread">کارت ترد ایکس</option>
+                    <option value="neo-brutal">نئوبروتالیسم زرد</option>
+                    <option value="aurora-mesh">شفق گرادیانی</option>
+                    <option value="breaking-news">خبر فوری تاریک</option>
+                    <option value="notion-clean">مینیمال نوشن</option>
+                    <option value="split-screen">دوقسمتی مدرن</option>
+                    <option value="metric-focus">آمار و اینفوگرافیک</option>
+                    <option value="warm-editorial">تحریریه گرم</option>
+                    <option value="icon">آیکون</option>
+                  </select></label>
+                <label class="f"><span>رنگ تاکیدی</span>
+                  <span class="accent-row">
+                    <input type="color" id="in-visualAccent" value="#ff5a1f" aria-label="رنگ تاکیدی">
+                    <output id="out-visualAccent">#FF5A1F</output>
+                  </span></label>
+              </div>
+              <label class="f"><span>نماد یا شیء</span>
+                <input type="text" id="in-visualSymbol" maxlength="90" placeholder="مثلاً: موشک، سپر، چشم، قفل"></label>
+              <label class="f" style="margin-bottom:0"><span>نکته چیدمان</span>
+                <input type="text" id="in-visualLayout" maxlength="140"></label>
             </div>
           </div>
+        </details>
+      </div>
+
+      <!-- 3. تمپلت‌ها -->
+      <div class="tool-panel" data-panel="templates" hidden>
+        <p class="hint" style="margin-bottom:12px">یک تمپلت انتخاب کن تا ظاهر تمام اسلایدهای فعلی همون لحظه عوض بشه:</p>
+        <div class="template-grid" id="template-cards"></div>
+        <button type="button" class="btn" id="tpl-new-sample" style="width:100%;margin-top:14px">ساخت کاروسل نمونه از تمپلت فعلی</button>
+      </div>
+
+      <!-- 4. مدیریت اسلایدها -->
+      <div class="tool-panel" data-panel="slides" hidden>
+        <div class="slides" id="slides"></div>
+        <div class="btnrow" style="margin-top:14px">
+          <button type="button" class="btn primary" id="btn-add">+ اسلاید جدید</button>
+          <button type="button" class="btn" id="btn-dup">تکثیر</button>
+          <button type="button" class="btn" id="btn-del">حذف</button>
+        </div>
+        <div class="btnrow" style="margin-top:8px">
+          <button type="button" class="btn" id="btn-move-prev">جابه‌جایی به قبل ◀</button>
+          <button type="button" class="btn" id="btn-move-next">▶ جابه‌جایی به بعد</button>
         </div>
       </div>
 
-      <div class="tool-panel" data-panel="icons" hidden>
-        <div class="section">
-          <h2>المان‌ها و آیکون‌های هوش مصنوعی</h2>
-          <p class="hint">روی هر آیکون بزن تا به همین اسلاید اضافه بشه. بعد روی پیش‌نمایش بکش تا جابه‌جاش کنی و با لغزنده‌ها اندازه و سایه‌ش رو تنظیم کن.</p>
-          <div id="icon-style-wrap">
-          <p class="control-label">سبک آیکون</p>
-          <div class="seg seg2" id="icon-style">
-            <button type="button" data-style="flat" aria-pressed="false">تخت</button>
-            <button type="button" data-style="3d" aria-pressed="true">سه‌بعدی</button>
-          </div>
-          </div>
-          <div class="icon-grid" id="icon-grid"></div>
-          <div class="el-list" id="el-list"></div>
-          <p class="hint" id="el-empty" style="margin-top:12px">هنوز المانی روی این اسلاید نیست.</p>
-          <div id="el-tools" hidden>
-            <p class="el-name" id="el-name"></p>
-            <div class="color-field" id="el-color-wrap" hidden>
-              <span>رنگ شکل</span>
-              <output id="out-elcolor">#0891C7</output>
-              <input type="color" id="in-elcolor" value="#0891c7" aria-label="رنگ شکل">
-            </div>
-            <label class="f"><span class="range-head">اندازه آیکون <output id="out-elsize"></output></span>
-              <input type="range" id="in-elsize" aria-label="اندازه آیکون" min="70" max="420" value="180"></label>
-            <label class="f"><span class="range-head">سایه آیکون <output id="out-elshadow"></output></span>
-              <input type="range" id="in-elshadow" aria-label="سایه آیکون" min="0" max="100" value="45"></label>
-            <label class="f"><span class="range-head">جای افقی <output id="out-elx"></output></span>
-              <input type="range" id="in-elx" aria-label="جای افقی آیکون" min="5" max="95" value="50"></label>
-            <label class="f"><span class="range-head">جای عمودی <output id="out-ely"></output></span>
-              <input type="range" id="in-ely" aria-label="جای عمودی آیکون" min="5" max="95" value="72"></label>
-            <div class="btnrow">
-              <button type="button" class="btn" id="btn-eldup">تکثیر المان</button>
-              <button type="button" class="btn" id="btn-elfront">جلو آوردن</button>
-              <button type="button" class="btn" id="btn-eldel">حذف المان</button>
-            </div>
-          </div>
+      <!-- 5. منوی ابزارها (دسته‌بندی‌شده و مرتب) -->
+      <div class="tool-panel" data-panel="more" hidden>
+        <p class="tools-group-title">مدیریت اسلاید و رسانه</p>
+        <div class="more-grid">
+          <button type="button" class="more-btn" data-open="slides">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="14" height="14" rx="2"/><path d="M3 15V5a2 2 0 0 1 2-2h10"/></svg>
+            اسلایدها
+          </button>
+          <button type="button" class="more-btn" data-open="icons">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><circle cx="16.5" cy="7.5" r="4.5"/><path d="M7 21l4.5-8L16 21H7Z"/></svg>
+            عکس و آیکون
+          </button>
+          <button type="button" class="more-btn" data-open="shapes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><path d="M17.5 3 21 9h-7l3.5-6Z"/></svg>
+            شکل و خط
+          </button>
         </div>
-        <div class="section">
+
+        <p class="tools-group-title">فونت، رنگ و پس‌زمینه</p>
+        <div class="more-grid">
+          <button type="button" class="more-btn" data-open="fonts">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20 12 4l7 16M7.6 14h8.8"/></svg>
+            فونت‌ها
+          </button>
+          <button type="button" class="more-btn" data-open="background">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+            پس‌زمینه
+          </button>
+          <button type="button" class="more-btn" data-open="style">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="9.5" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="9.5" r="1" fill="currentColor"/><path d="M12 21c-1 0-1.6-.8-1.6-1.7 0-1.2 1-1.8 2.4-1.8H15a6 6 0 0 0 6-6"/></svg>
+            ابعاد و تم
+          </button>
+        </div>
+
+        <p class="tools-group-title">برند و پروژه‌ها</p>
+        <div class="more-grid">
+          <button type="button" class="more-btn" data-open="brand">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+            هویت برند
+          </button>
+          <button type="button" class="more-btn" data-open="carousels">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
+            پروژه‌های من
+          </button>
+          <button type="button" class="more-btn" data-open="download">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            خروجی و دانلود
+          </button>
+        </div>
+      </div>
+
+      <!-- 6. پروژه‌ها -->
+      <div class="tool-panel" data-panel="carousels" hidden>
+        <div id="carousels"></div>
+        <div class="btnrow" style="margin-top:14px">
+          <button type="button" class="btn primary" id="proj-new">+ پروژه خالی جدید</button>
+          <button type="button" class="btn" id="proj-export">بکاپ (JSON)</button>
+        </div>
+        <div class="btnrow" style="margin-top:8px">
+          <label class="filebtn" for="proj-import" style="flex:1;min-height:46px">بازیابی بکاپ (JSON)</label>
+          <input type="file" id="proj-import" accept=".json,application/json" hidden>
+          <button type="button" class="btn" id="proj-reset" style="flex:0 0 auto">بازنشانی</button>
+        </div>
+      </div>
+
+      <!-- 7. عکس و آیکون‌ها -->
+      <div class="tool-panel" data-panel="icons" hidden>
+        <div class="section" style="margin-top:0;padding-top:0;border-top:0">
           <h2>عکس یا ویدیوی این اسلاید</h2>
-          <label class="filebtn" for="in-image">افزودن عکس یا ویدیو از گوشی یا کامپیوتر</label>
+          <label class="filebtn" for="in-image">انتخاب عکس یا ویدیو از گالری</label>
           <input type="file" id="in-image" accept="image/*,video/*" hidden>
           <div id="img-tools" hidden>
-            <p class="control-label">تطبیق خودکار ابعاد با قاب</p>
+            <p class="control-label">تطبیق ابعاد با قاب</p>
             <div class="seg" id="img-fit-mode" style="margin-bottom:14px">
-              <button type="button" data-fit="smart" aria-pressed="true">تطبیق هوشمند</button>
+              <button type="button" data-fit="smart" aria-pressed="true">هوشمند</button>
               <button type="button" data-fit="cover" aria-pressed="false">پر کردن قاب</button>
               <button type="button" data-fit="contain" aria-pressed="false">نمایش کامل</button>
             </div>
@@ -876,30 +937,69 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
                 <button type="button" class="btn" id="btn-vid-mute">🔊 صدا روشن</button>
                 <button type="button" class="btn" id="btn-vid-export">خروجی ویدیو</button>
               </div>
-              <label class="f" style="margin-bottom:0"><span class="range-head">انتخاب فریم ویدیو <output id="out-vidtime">۰.۰ ثانیه</output></span>
+              <label class="f" style="margin-bottom:0"><span class="range-head">فریم ویدیو <output id="out-vidtime">۰.۰ ثانیه</output></span>
                 <input type="range" id="in-vidtime" min="0" max="1000" value="0" style="direction:ltr"></label>
             </div>
-            <label class="f" style="margin-top:14px"><span class="range-head">شفافیت (اوپاسیتی) <output id="out-opacity"></output></span>
+            <label class="f" style="margin-top:14px"><span class="range-head">شفافیت <output id="out-opacity"></output></span>
               <input type="range" id="in-opacity" min="0" max="100" value="100"></label>
-            <label class="f"><span class="range-head">کراپ: بزرگ‌نمایی <output id="out-zoom"></output></span>
+            <label class="f"><span class="range-head">بزرگ‌نمایی (زوم) <output id="out-zoom"></output></span>
               <input type="range" id="in-zoom" min="100" max="300" value="100"></label>
-            <label class="f"><span class="range-head">کراپ: جابه‌جایی چپ و راست <output id="out-imgx"></output></span>
-              <input type="range" id="in-imgx" min="-50" max="50" value="0"></label>
-            <label class="f"><span class="range-head">کراپ: جابه‌جایی بالا و پایین <output id="out-imgy"></output></span>
-              <input type="range" id="in-imgy" min="-50" max="50" value="0"></label>
-            <label class="f"><span class="range-head">تیرگی روی پس‌زمینه <output id="out-dark"></output></span>
+            <div class="row2">
+              <label class="f"><span class="range-head">چپ/راست <output id="out-imgx"></output></span>
+                <input type="range" id="in-imgx" min="-50" max="50" value="0"></label>
+              <label class="f"><span class="range-head">بالا/پایین <output id="out-imgy"></output></span>
+                <input type="range" id="in-imgy" min="-50" max="50" value="0"></label>
+            </div>
+            <label class="f"><span class="range-head">تیرگی پس‌زمینه <output id="out-dark"></output></span>
               <input type="range" id="in-dark" min="0" max="90" value="62"></label>
             <div class="btnrow">
               <button type="button" class="btn" id="btn-resetcrop">برگرداندن کراپ</button>
               <button type="button" class="btn" id="btn-rmimg">حذف رسانه</button>
             </div>
           </div>
-          <p class="hint" style="margin-top:12px">ابعاد هر عکس یا ویدیویی (عمودی، افقی یا مربعی) خودکار با قاب قالب تطبیق داده می‌شه تا کشیدگی یا به‌هم‌ریختگی نداشته باشه.</p>
+        </div>
+
+        <div class="section">
+          <h2>افزودن آیکون روی اسلاید</h2>
+          <div id="icon-style-wrap">
+            <div class="seg seg2" id="icon-style">
+              <button type="button" data-style="flat" aria-pressed="false">تخت</button>
+              <button type="button" data-style="3d" aria-pressed="true">سه‌بعدی</button>
+            </div>
+          </div>
+          <div class="icon-grid" id="icon-grid"></div>
+          <div class="el-list" id="el-list"></div>
+          <p class="hint" id="el-empty" style="margin-top:12px">هنوز آیکونی روی این اسلاید نیست.</p>
+          <div id="el-tools" hidden>
+            <p class="el-name" id="el-name"></p>
+            <div class="color-field" id="el-color-wrap" hidden>
+              <span>رنگ شکل</span>
+              <output id="out-elcolor">#0891C7</output>
+              <input type="color" id="in-elcolor" value="#0891c7" aria-label="رنگ شکل">
+            </div>
+            <div class="row2">
+              <label class="f"><span class="range-head">اندازه <output id="out-elsize"></output></span>
+                <input type="range" id="in-elsize" aria-label="اندازه آیکون" min="70" max="420" value="180"></label>
+              <label class="f"><span class="range-head">سایه <output id="out-elshadow"></output></span>
+                <input type="range" id="in-elshadow" aria-label="سایه آیکون" min="0" max="100" value="45"></label>
+            </div>
+            <div class="row2">
+              <label class="f"><span class="range-head">جای افقی <output id="out-elx"></output></span>
+                <input type="range" id="in-elx" aria-label="جای افقی آیکون" min="5" max="95" value="50"></label>
+              <label class="f"><span class="range-head">جای عمودی <output id="out-ely"></output></span>
+                <input type="range" id="in-ely" aria-label="جای عمودی آیکون" min="5" max="95" value="72"></label>
+            </div>
+            <div class="btnrow">
+              <button type="button" class="btn" id="btn-eldup">تکثیر</button>
+              <button type="button" class="btn" id="btn-elfront">جلو آوردن</button>
+              <button type="button" class="btn" id="btn-eldel">حذف</button>
+            </div>
+          </div>
         </div>
       </div>
 
+      <!-- 8. فونت‌ها -->
       <div class="tool-panel" data-panel="fonts" hidden>
-        <p class="hint" style="margin-bottom:14px">فونت تیتر و متن همین اسلاید جدا انتخاب می‌شه؛ روی هر فونت بزن تا همون لحظه روی پیش‌نمایش بیاد.</p>
         <div class="section" style="margin-top:0;padding-top:0;border-top:0">
           <h2>فونت تیتر</h2>
           <div class="font-list" id="font-title-list"></div>
@@ -916,11 +1016,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
           <h2>فونت‌های من</h2>
           <div id="my-fonts"></div>
         </div>
-        <button type="button" class="btn" id="font-apply-all" style="width:100%;margin-top:18px">همین فونت‌ها رو به همه اسلایدهای کاروسل اعمال کن</button>
+        <button type="button" class="btn primary" id="font-apply-all" style="width:100%;margin-top:18px">اعمال این فونت‌ها به همه اسلایدها</button>
       </div>
 
+      <!-- 9. شکل و خط -->
       <div class="tool-panel" data-panel="shapes" hidden>
-        <p class="hint" style="margin-bottom:14px">روی هر شکل یا خط بزن تا به همین اسلاید اضافه بشه؛ بعد روی پیش‌نمایش بکش تا جابه‌جاش کنی.</p>
         <div class="shape-grid" id="shape-grid"></div>
         <div class="section">
           <div class="color-field">
@@ -937,8 +1037,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
         </div>
       </div>
 
+      <!-- 10. پس‌زمینه -->
       <div class="tool-panel" data-panel="background" hidden>
-        <p class="hint" style="margin-bottom:14px">پس‌زمینه همین اسلاید رو عوض می‌کنه؛ تم رنگی هنوز روی رنگ تاکیدی اثر داره.</p>
         <div class="seg" id="bg-type" style="grid-template-columns:repeat(4,1fr)">
           <button type="button" data-bgtype="default" aria-pressed="true">پیش‌فرض</button>
           <button type="button" data-bgtype="solid" aria-pressed="false">یکدست</button>
@@ -982,9 +1082,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
             <input type="color" id="bg-pattern-color" value="#0891c7" aria-label="رنگ خود طرح">
           </div>
         </div>
-        <button type="button" class="btn" id="bg-apply-all" style="width:100%;margin-top:18px">همین پس‌زمینه رو به همه اسلایدهای کاروسل اعمال کن</button>
+        <button type="button" class="btn primary" id="bg-apply-all" style="width:100%;margin-top:18px">اعمال پس‌زمینه به همه اسلایدها</button>
       </div>
 
+      <!-- 11. برند -->
       <div class="tool-panel" data-panel="brand" hidden>
         <div class="brand-card">
           <b id="brand-preview-author">محمد زمانی</b>
@@ -998,16 +1099,16 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
         <label class="toggle-row"><span>نمایش آیدی پایین</span><input type="checkbox" id="brand-show-footer" checked></label>
         <label class="toggle-row"><span>نمایش شماره اسلاید</span><input type="checkbox" id="brand-show-num" checked></label>
         <div class="btnrow" style="margin:14px 0 18px">
-          <button type="button" class="btn primary" id="brand-apply">اعمال هویت برند به همین اسلاید</button>
+          <button type="button" class="btn primary" id="brand-apply">اعمال به همین اسلاید</button>
           <button type="button" class="btn" id="brand-apply-all">اعمال به همه اسلایدها</button>
         </div>
         <h2>رنگ‌های برند</h2>
-        <p class="hint" style="margin-bottom:12px">روی هر رنگ بزن تا پس‌زمینه همین اسلاید بشه.</p>
         <div class="brand-colors" id="brand-colors"></div>
       </div>
 
+      <!-- 12. ابعاد و تم رنگی -->
       <div class="tool-panel" data-panel="style" hidden>
-        <div class="section">
+        <div class="section" style="margin-top:0;padding-top:0;border-top:0">
           <h2>اندازه خروجی</h2>
           <div class="seg" id="formats">
             <button type="button" data-fmt="916" aria-pressed="false">۹:۱۶<small>استوری</small></button>
@@ -1021,15 +1122,16 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
         </div>
       </div>
 
+      <!-- 13. دانلود -->
       <div class="tool-panel" data-panel="download" hidden>
         <div class="dl-cards">
-          <button type="button" class="dl-card primary" data-dl="one"><span class="dl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-5-5L5 21"/></svg></span><span><b>این اسلاید</b><small>یک عکس PNG، آماده‌ی پست</small></span></button>
-          <button type="button" class="dl-card" data-dl2="zip"><span class="dl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg></span><span><b>همه اسلایدها، یک فایل ZIP</b><small id="zip-sub">همه‌ی اسلایدهای کاروسل با هم</small></span></button>
-          <button type="button" class="dl-card" data-dl2="share" id="dl-share" hidden><span class="dl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></span><span><b>اشتراک مستقیم همه</b><small>بفرست به اینستاگرام یا گالری</small></span></button>
-          <button type="button" class="dl-card" data-dl="all"><span class="dl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span><b>دیدن و ذخیره تک‌تک</b><small>پیش‌نمایش همه، با نگه‌داشتن ذخیره کن</small></span></button>
+          <button type="button" class="dl-card primary" data-dl="one"><span class="dl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-5-5L5 21"/></svg></span><span><b>دانلود همین اسلاید</b><small>یک عکس PNG آماده انتشار</small></span></button>
+          <button type="button" class="dl-card" data-dl2="zip"><span class="dl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg></span><span><b>دانلود همه اسلایدها (ZIP)</b><small id="zip-sub">کل کاروسل در یک فایل فشرده</small></span></button>
+          <button type="button" class="dl-card" data-dl2="share" id="dl-share" hidden><span class="dl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></span><span><b>اشتراک مستقیم همه</b><small>ارسال به اینستاگرام یا گالری</small></span></button>
+          <button type="button" class="dl-card" data-dl="all"><span class="dl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span><b>نمایش و ذخیره تک‌تک</b><small>پیش‌نمایش همه اسلایدها</small></span></button>
         </div>
         <div class="quality">
-          <span>کیفیت</span>
+          <span>کیفیت خروجی</span>
           <div class="seg seg2" id="q-seg"><button type="button" data-q="1" aria-pressed="false">معمولی <small>۱۰۸۰</small></button><button type="button" data-q="2" aria-pressed="true">بالا <small>۲۱۶۰</small></button></div>
           <select id="in-scale" hidden><option value="1">1</option><option value="2" selected>2</option></select>
         </div>
@@ -1041,25 +1143,21 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
   </section>
 
   <nav class="bottom-bar" aria-label="ابزارها">
+    <button type="button" class="bar-btn" data-tool="ai" aria-pressed="false">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.6 4.4L17 10l-4.4 1.6L11 16l-1.6-4.4L5 10l4.4-1.6L11 4Z"/><path d="M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"/></svg></span>
+      ساخت خبر
+    </button>
     <button type="button" class="bar-btn" data-tool="text" aria-pressed="false">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></span>
-      متن
+      متن و عکس
     </button>
     <button type="button" class="bar-btn" data-tool="templates" aria-pressed="false">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span>
       تمپلت‌ها
     </button>
-    <button type="button" class="bar-btn" data-tool="ai" aria-pressed="false">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.6 4.4L17 10l-4.4 1.6L11 16l-1.6-4.4L5 10l4.4-1.6L11 4Z"/><path d="M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"/></svg></span>
-      تحلیل هوشمند
-    </button>
-    <button type="button" class="bar-btn" data-tool="slides" aria-pressed="false">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="14" height="14" rx="2"/><path d="M3 15V5a2 2 0 0 1 2-2h10"/></svg></span>
-      اسلایدها
-    </button>
     <button type="button" class="bar-btn" data-tool="more" aria-pressed="false">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></span>
-      بیشتر
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+      ابزارها
     </button>
   </nav>
 
@@ -3730,21 +3828,44 @@ function drawSmart(ctx,W,H,sl,index,total,preview,scale){
   }
   if(sl.kind==="cta"){
     if(type==="lined") drawCornerMicros(top+14,bottom-18);
-    var ctf=fit(ctx,sl.title||"اینو سیو کن",CW-20,Math.round(104*tMul),46,3,900,"title");
-    var bodyLines=String(sl.body||"").split("\n").map(function(x){return x.trim();}).filter(Boolean);
-    var totalH=340+34+ctf.lines.length*ctf.size*1.35+30+bodyLines.length*62;
+    var rawBody=String(sl.body||"").trim();
+    var isShortCta=rawBody.length<=90 && rawBody.split("\n").length<=3;
+    var ctf=fit(ctx,sl.title||"اینو سیو کن",CW-24,Math.round((isShortCta?104:78)*tMul),38,3,900,"title");
+    var paras=rawBody ? rawBody.split("\n").map(function(x){return x.trim();}).filter(Boolean) : [];
+    var baseBodySz=Math.round((isShortCta?44:38)*bMul);
+    var fittedParas=[];
+    var bodyBlockH=0;
+    paras.forEach(function(p){
+      var isHandle=p.charAt(0)==="@";
+      if(isHandle){
+        var hSz=Math.round(40*bMul);
+        fittedParas.push({lines:[p], size:hSz, lh:Math.round(56*bMul), isHandle:true});
+        bodyBlockH+=Math.round(56*bMul);
+      } else {
+        var pf=fit(ctx,p,CW-56,baseBodySz,22,7,isShortCta?800:600,"body");
+        var lh=Math.round(pf.size*1.65);
+        fittedParas.push({lines:pf.lines, size:pf.size, lh:lh, isHandle:false});
+        bodyBlockH+=pf.lines.length*lh+10;
+      }
+    });
+    var titleH=ctf.lines.length*ctf.size*1.34;
+    var availForVis=(bottom-top)-titleH-bodyBlockH-72;
+    var visH=Math.max(190,Math.min(isShortCta?330:270,availForVis));
+    var totalH=visH+28+titleH+(fittedParas.length?24+bodyBlockH:0);
     var y=Math.max(top,(top+bottom)/2-totalH/2);
-    y=visualBlock(y,340)+34;
-    y=richTitle(ctf.lines,y,ctf.size,ctf.size*1.35)+30;
+    y=visualBlock(y,visH)+28;
+    y=richTitle(ctf.lines,y,ctf.size,ctf.size*1.34)+24;
     ctx.save(); ctx.translate(tDx,tDy);
-    bodyLines.forEach(function(line){
-      var isHandle=line.charAt(0)==="@";
-      setFont(ctx,Math.round((isHandle?40:46)*bMul),isHandle?800:900,"body");
-      ctx.fillStyle=bodyCol||(isHandle?(type==="stripe"?"#171717":accent):(type==="split-screen"?"#0F172A":ink));
-      ctx.direction=isHandle?"ltr":"rtl";
+    fittedParas.forEach(function(fp){
+      setFont(ctx,fp.size,fp.isHandle?800:(isShortCta?800:600),"body");
+      ctx.fillStyle=bodyCol||(fp.isHandle?(type==="stripe"?"#171717":accent):(type==="split-screen"?"#0F172A":ink));
+      ctx.direction=fp.isHandle?"ltr":"rtl";
       ctx.textAlign="center"; ctx.textBaseline="top";
-      ctx.fillText(line,cx,y);
-      y+=Math.round(62*bMul);
+      fp.lines.forEach(function(ln){
+        ctx.fillText(ln,cx,y);
+        y+=fp.lh;
+      });
+      if(!fp.isHandle) y+=10;
     });
     ctx.restore();
   } else if(sl.kind==="title"){
@@ -3906,23 +4027,52 @@ function drawSmart(ctx,W,H,sl,index,total,preview,scale){
         ctx.restore();
         yTop+=78;
       }
-      var mttf=fit(ctx,sl.title||"تیتر اسلاید",CW-16,Math.round(96*tMul),44,4,900,"title");
+      var hasSub2=!!(sl.body&&sl.body.trim());
+      var mttf=fit(ctx,sl.title||"تیتر اسلاید",CW-16,Math.round((hasSub2?84:96)*tMul),40,4,900,"title");
       var mtH2=mttf.lines.length*mttf.size*1.32;
-      var mvH2=Math.max(380,bottom-yTop-mtH2-42);
-      richTitle(mttf.lines,yTop,mttf.size,mttf.size*1.32);
-      visualBlock(yTop+mtH2+26,mvH2);
+      var subF2=hasSub2?fit(ctx,sl.body.trim(),CW-48,Math.round(35*bMul),22,3,600,"body"):null;
+      var subH2=subF2?(subF2.lines.length*Math.round(subF2.size*1.55)+16):0;
+      var mvH2=Math.max(280,bottom-yTop-mtH2-subH2-42);
+      var yAfterT=richTitle(mttf.lines,yTop,mttf.size,mttf.size*1.32)+12;
+      if(subF2){
+        ctx.save(); ctx.translate(tDx,tDy);
+        setFont(ctx,subF2.size,600,"body");
+        ctx.fillStyle=bodyCol||muted;
+        ctx.textAlign="center"; ctx.textBaseline="top"; ctx.direction="rtl";
+        subF2.lines.forEach(function(slLine){
+          ctx.fillText(slLine,cx,yAfterT);
+          yAfterT+=Math.round(subF2.size*1.55);
+        });
+        ctx.restore();
+      }
+      visualBlock(yTop+mtH2+subH2+26,mvH2);
     } else {
       var giant=type==="giant-type";
-      var ttf=fit(ctx,sl.title||"تیتر اسلاید",CW-6,Math.round((giant?118:88)*tMul),44,5,900,"title");
-      var vH=giant?370:430;
+      var hasSub=!!(sl.body&&sl.body.trim());
+      var ttf=fit(ctx,sl.title||"تیتر اسلاید",CW-12,Math.round((giant?(hasSub?96:118):84)*tMul),40,5,900,"title");
+      var subF=hasSub?fit(ctx,sl.body.trim(),CW-48,Math.round(36*bMul),22,3,600,"body"):null;
+      var subH=subF?(subF.lines.length*Math.round(subF.size*1.55)+18):0;
       var tH=ttf.lines.length*ttf.size*1.34;
-      var y2=Math.max(top,(top+bottom)/2-(tH+40+vH)/2);
-      y2=richTitle(ttf.lines,y2,ttf.size,ttf.size*1.34)+18;
+      var vH=Math.max(250,Math.min(giant?340:410,(bottom-top)-tH-subH-56));
+      var y2=Math.max(top,(top+bottom)/2-(tH+subH+40+vH)/2);
+      y2=richTitle(ttf.lines,y2,ttf.size,ttf.size*1.34)+14;
+      if(subF){
+        ctx.save(); ctx.translate(tDx,tDy);
+        setFont(ctx,subF.size,600,"body");
+        ctx.fillStyle=bodyCol||muted;
+        ctx.textAlign="center"; ctx.textBaseline="top"; ctx.direction="rtl";
+        subF.lines.forEach(function(slLine){
+          ctx.fillText(slLine,cx,y2);
+          y2+=Math.round(subF.size*1.55);
+        });
+        ctx.restore();
+        y2+=10;
+      }
       ctx.save(); ctx.translate(tDx,tDy);
       ctx.fillStyle=torn?ink:accent;
       ctx.beginPath(); ctx.roundRect(cx-64,y2,128,9,4); ctx.fill();
       ctx.restore();
-      visualBlock(y2+40,vH);
+      visualBlock(y2+32,vH);
     }
   } else {
     /* اسلایدهای داخلی (۲ تا ۵) */
@@ -4685,6 +4835,7 @@ function syncUI(){
   $("btn-del").disabled = state.slides.length<=1;
   $("caption").textContent=CAROUSELS[state.carousel].name+
     " · اسلاید "+faNum(state.cur+1)+" از "+faNum(state.slides.length);
+  if($("slide-counter-pill")) $("slide-counter-pill").textContent=faNum(state.cur+1)+" از "+faNum(state.slides.length);
   if(typeof syncFontControls==="function") syncFontControls();
   if(typeof syncBgControls==="function") syncBgControls();
 }
@@ -5386,16 +5537,59 @@ document.querySelectorAll("[data-dl]").forEach(function(b){
 /* ---------- smart analysis (Gemini, user's own key) ---------- */
 var AI_MAX_SLIDES = 10;
 var aiMode = "smart";
-function buildAiPrompt(userText, reqCount){
-  var countRule;
+function faDigitsToEn(s){
+  return String(s || "").replace(/[۰-۹]/g, function(d){ return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)); })
+    .replace(/[٠-٩]/g, function(d){ return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); });
+}
+function detectRequestedSlideCount(userText, reqCount){
   if(reqCount && reqCount !== "auto"){
-    var n = Math.max(3, Math.min(AI_MAX_SLIDES, parseInt(reqCount, 10) || 6));
-    countRule = "تعداد اسلایدها دقیقاً " + n + " اسلاید باشد (از ۱ تا " + n + ").";
-  } else {
-    countRule = "تعداد اسلایدها پویا و هوشمندانه بین ۳ تا حداکثر ۱۰ اسلاید باشد: اگر در متن ورودی به تعداد خاصی اشاره شده (مثلاً «۸ اسلاید» یا «۴ اسلاید») یا متن از قبل اسلایدبندی شده، دقیقاً همان تعداد (حداکثر ۱۰ اسلاید) را حفظ کن؛ در غیر این صورت متناسب با کوتاهی یا بلندی متن و تعداد نکته‌های واقعی، تعداد مناسب (۳ تا ۵ برای متن کوتاه، ۶ تا ۷ برای متوسط، ۸ تا ۱۰ برای متن مفصل) انتخاب کن. هیچ‌وقت بیشتر از ۱۰ اسلاید نساز.";
+    var explicit = parseInt(reqCount, 10);
+    if(!isNaN(explicit)) return Math.max(3, Math.min(AI_MAX_SLIDES, explicit));
   }
+  var t = faDigitsToEn(userText || "");
+  var mNum = t.match(/(?:تعداد\s*)?(\d{1,2})\s*(?:تا\s*)?(?:اسلاید|صفحه|slide)/i)
+    || t.match(/(?:اسلاید|صفحه|slide)\s*(?:بندی)?\s*[:：]?\s*(\d{1,2})\b/i);
+  if(mNum){
+    var n1 = parseInt(mNum[1], 10);
+    if(n1 >= 2 && n1 <= 20) return Math.max(3, Math.min(AI_MAX_SLIDES, n1));
+  }
+  var wordMap = [
+    [/(?:سه|۳)\s*(?:تا\s*)?اسلاید/i, 3],
+    [/(?:چهار|۴)\s*(?:تا\s*)?اسلاید/i, 4],
+    [/(?:پنج|۵)\s*(?:تا\s*)?اسلاید/i, 5],
+    [/(?:شش|شیش|۶)\s*(?:تا\s*)?اسلاید/i, 6],
+    [/(?:هفت|۷)\s*(?:تا\s*)?اسلاید/i, 7],
+    [/(?:هشت|۸)\s*(?:تا\s*)?اسلاید/i, 8],
+    [/(?:نه|۹)\s*(?:تا\s*)?اسلاید/i, 9],
+    [/(?:ده|۱۰)\s*(?:تا\s*)?اسلاید/i, 10]
+  ];
+  for(var i = 0; i < wordMap.length; i++){
+    if(wordMap[i][0].test(t)) return wordMap[i][1];
+  }
+  // Check if input already contains explicit slide headers (اسلاید ۱ ... اسلاید N)
+  var hdrMatches = t.match(/(?:^|\n)[\s\u200c*#•\-]*(?:اسلاید|صفحه|slide)[\s\u200c]*(?:شماره[\s\u200c]*)?(?:\d{1,2}|اول|دوم|سوم|چهارم|پنجم|ششم|هفتم|هشتم|نهم|دهم)\b/gi);
+  if(hdrMatches && hdrMatches.length >= 2){
+    return Math.max(2, Math.min(AI_MAX_SLIDES, hdrMatches.length));
+  }
+  return null;
+}
+function buildAiPrompt(userText, reqCount){
+  var fixedN = detectRequestedSlideCount(userText, reqCount);
+  var len = String(userText || "").trim().length;
+  var suggestedRange = len < 380 ? "۳ تا ۴" : (len < 950 ? "۵ تا ۶" : (len < 1800 ? "۷ تا ۸" : "۹ تا ۱۰"));
+  var countRule = fixedN
+    ? ("قانون اجباری تعداد اسلاید: آرایه slides باید دقیقاً و بدون استثنا شامل " + fixedN + " اسلاید (از n=1 تا n=" + fixedN + ") باشد. نه ۶ تا، نه کمتر و نه بیشتر؛ دقیقاً " + fixedN + " اسلاید!")
+    : ("قانون اجباری تعداد اسلاید: روی عدد ۶ قفل نکن! بر اساس طول متن ورودی (" + len + " کاراکتر) و تعداد نکته‌های مستقل آن، تعداد اسلایدها را بین " + suggestedRange + " اسلاید (حداقل ۳ و حداکثر ۱۰ اسلاید) انتخاب کن. متن کوتاه را کش نده و متن بلند را در ۶ اسلاید خلاصه نکن.");
+
+  var sampleSlidesJson = [];
+  var demoTotal = fixedN || (len > 950 ? 8 : (len < 380 ? 4 : 5));
+  for(var k = 1; k <= demoTotal; k++){
+    var kd = k === 1 ? "title" : (k === demoTotal ? "cta" : "main");
+    sampleSlidesJson.push('    {"n": ' + k + ', "kind": "' + kd + '", "kicker": "", "title": "...", "body": "' + (k === 1 ? "" : "...") + '", "visual": {"type": "symbolic-object", "heroMode": "symbol", "symbol": "...", "keyword": "...", "badge": "...", "imageQuery": "...", "accent": "#FF5A1F", "layout": "..."}}');
+  }
+
   return `تو یک تحلیل‌گر محتوای اینستاگرام برای پیج «الفبای هوش مصنوعی» هستی. متن زیر را بخوان و آن را به یک کاروسل اینستاگرام تبدیل کن.
-قانون تعداد اسلاید: ` + countRule + `
+` + countRule + `
 قانون حفظ ساختار آماده: اگر متن ورودی خودش از قبل اسلایدبندی‌شده است (مثلاً با «اسلاید ۱»، «اسلاید ۲» و...)، محتوای هر اسلاید را دقیقاً به همان اسلاید منتقل کن و چیز اضافی از خودت نساز؛ و اگر انتهای متن بخش «کپشن» یا «پیشنهاد متن کپشن» دارد، آن را اسلاید نکن بلکه در فیلد "caption" بگذار.
 قوانین متن (برای متن‌های خام خبری که اسلایدبندی نشده‌اند): متن بدنه کاملا محاوره‌ای باشد؛ فعل‌ها و ضمیرهای محاوره‌ای؛ به‌هیچ‌وجه از «را» استفاده نکن (به‌جایش «رو» بگو). بدون ایموجی، بدون خط تیره، فقط نقطه‌گذاری فارسی. هر اسلاید یک نکته واقعی و قابل‌استفاده از متن خبر بگوید؛ چیزی از خودت اضافه نکن؛ اگر متن خبر اسم شرکت یا عددی نگفته، تو هم نگو. تیتر اسلاید ۱ می‌تواند رسمی باشد؛ بقیه متن‌ها محاوره‌ای.
 تشخیص موضوع اصلی (subject):
@@ -5405,18 +5599,17 @@ function buildAiPrompt(userText, reqCount){
 - فیلد bgWord یک کلمه یا عدد کوتاه پس‌زمینه (مثل GPT-5 یا 2026 یا AI یا حرف اول برند) باشد.
 مفهوم بصری و عنصر پویا برای هر اسلاید: برای هر اسلاید طبق متن همان اسلاید یک عنصر و نماد متفاوت و مرتبط انتخاب کن (تکراری نباشد). برای symbol از این نمادها استفاده کن: چشم، قفل، کلید، ذره‌بین، دوربین دوچشمی، سپر، زنجیر، هدف، هشدار، برق، نمودار، موبایل، کامپیوتر، تراشه، مغز، موشک، میکروفون، دوربین، کد، ترازو، آتش، لامپ، بلندگو، جام، همکاری، ابر، باتری، جهان، پول، ساعت، کتاب، سند، پرچم، کیف پول، تاج، ماگ، بوک‌مارک، چت‌جی‌پی‌تی، کلاد، جمینای، کنوا، دیپ‌سیک، گراک، پرپلکسیتی، متا ای‌آی، میدجرنی، کوپایلت.
 برای هر اسلاید فیلد keyword (مهم‌ترین یک کلمه از تیتر همان اسلاید) و badge (برچسب کوتاه ۲ تا ۳ کلمه‌ای مرتبط با همان اسلاید برای روبان/کارت/قرص) بده.
-ساختار اسلایدها: اسلاید اول kind="title" (تیتر خبر و در صورت وجود زیرتیتر در body)؛ اسلایدهای میانی kind="main" (تیتر + متن بدنه)؛ اسلاید آخر اگر متن ورودی فراخوان دارد همان را با kind="cta" بگذار، و در غیر این صورت برای خبرهای خام اسلاید آخر را با kind="cta" و تیتر «اینو سیو کن» و متن «الفبای هوش مصنوعی\n@aialphabet.ir» بساز.
-خروجی فقط JSON خام باشد، بدون هیچ متن اضافه و بدون کدبلاک. ساختار دقیق:
+ساختار اسلایدها: اسلاید اول kind="title"؛ اسلایدهای میانی kind="main"؛ اسلاید آخر اگر متن ورودی فراخوان دارد همان را با kind="cta" بگذار، و در غیر این صورت برای خبرهای خام اسلاید آخر را با kind="cta" و تیتر «اینو سیو کن» و متن «الفبای هوش مصنوعی\n@aialphabet.ir» بساز.
+خروجی فقط JSON خام باشد، بدون هیچ متن اضافه و بدون کدبلاک. ساختار دقیق (` + demoTotal + ` اسلاید):
 {
   "title": "تیتر کلی کاروسل",
   "caption": "",
-  "subject": {"type": "person", "nameFa": "...", "nameEn": "...", "brandSlug": "", "bgWord": "AI"},
+  "subject": {"type": "concept", "nameFa": "...", "nameEn": "...", "brandSlug": "", "bgWord": "AI"},
   "slides": [
-    {"n": 1, "kind": "title", "kicker": "", "title": "...", "body": "", "visual": {"type": "giant-type", "heroMode": "photo", "symbol": "...", "keyword": "...", "badge": "...", "imageQuery": "...", "accent": "#FF5A1F", "layout": "..."}},
-    {"n": 2, "kind": "main", "kicker": "", "title": "...", "body": "...", "visual": {"type": "symbolic-object", "heroMode": "photo", "symbol": "...", "keyword": "...", "badge": "...", "imageQuery": "...", "accent": "#FF5A1F", "layout": "..."}}
+` + sampleSlidesJson.join(",\n") + `
   ]
 }
-متن ورودی:
+` + (fixedN ? ("یادآوری نهایی: تعداد آیتم‌های slides باید دقیقاً " + fixedN + " عدد باشد.\n") : "") + `متن ورودی:
 ` + userText;
 }
 var AI_KEY_STORE="instasho_gemini_key";
@@ -5532,10 +5725,20 @@ function matchKnownBrand(text){
   return null;
 }
 function inferSymbolFromText(title,body,kind){
-  if(kind==="cta") return "بوک‌مارک";
   var txt=(String(title||"")+" "+String(body||""));
+  if(kind==="cta"){
+    if(/بفرست|اشتراک|شیر|معرفی|بگو/.test(txt)) return "بلندگو";
+    if(/کامنت|نظر|بنویس/.test(txt)) return "میکروفون";
+    return "بوک‌مارک";
+  }
   var map=[
-    [/امنیت|حمله|جاسوس|نفوذ|هک|سایبری/, "سپر"],
+    [/هشدار|خطر|تله|انقراض|تهدید|ریسک|نکته|سانسور/, "هشدار"],
+    [/امنیت|حمله|جاسوس|نفوذ|هک|سایبری|محرمانه/, "سپر"],
+    [/رایگان|پول|دلار|درآمد|هزینه|قیمت|میلیارد|میلیون|سرمایه|تبلیغ/, "پول"],
+    [/فایل|ورد|اکسل|سند|مقاله|word|pdf|slides/i, "سند"],
+    [/صدا|صوت|پادکست|میکروفون|گفتگو|ویس|گفتار|tts/i, "میکروفون"],
+    [/عکس|تصویر|گرافیک|استیکر|ویدیو|فیلم|دوربین|upscale/i, "دوربین"],
+    [/تجمیع|مغز|هوش|مدل|یادگیری|فکر/, "مغز"],
     [/رمز|قفل|حریم|خصوصی|پسورد/, "قفل"],
     [/چت‌جی‌پی‌تی|chatgpt|openai/i, "چت‌جی‌پی‌تی"],
     [/کلاد|claude|آنتروپیک/i, "کلاد"],
@@ -5646,15 +5849,15 @@ function parseDirectSlides(rawText, opts){
 
   // 1. Extract caption section at the end if present
   var caption = "";
-  var capRe = /(?:^|\n)\s*(?:[*_#•\-\s\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]*)(?:پیشنهاد\s+متن\s+کپشن|پیشنهاد\s+کپشن|متن\s+کپشن|کپشن\s+پیشنهادی|کپشن\s+پست|کپشن|caption)\s*[:：\-–—]?\s*/iu;
+  var capRe = /(?:^|\n)[\s\u200c\u200f*#•\-\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]*(?:پیشنهاد[\s\u200c]+متن[\s\u200c]+کپشن|پیشنهاد[\s\u200c]+کپشن|متن[\s\u200c]+کپشن|کپشن[\s\u200c]+پیشنهادی|کپشن[\s\u200c]+پست|کپشن|caption)[\s\u200c]*[:：\-–—]?[\s\u200c]*/iu;
   var capMatch = capRe.exec(text);
   if(capMatch){
     caption = cleanMdTokens(text.slice(capMatch.index + capMatch[0].length)).trim();
     text = text.slice(0, capMatch.index).trim();
   }
 
-  // 2. Split into slide blocks
-  var slideHeaderRe = /(?:^|\n)\s*(?:[*_#•\-\s\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]*)(?:اسلاید|صفحه|پست|slide)\s*(?:شماره\s*)?(?:[۰-۹٠-٩0-9]+|اول|دوم|سوم|چهارم|پنجم|ششم|هفتم|هشتم|نهم|دهم|آخر)\b/giu;
+  // 2. Split into slide blocks (supports spaces AND ZWNJ ‌ like اسلاید۱ or اسلاید‌۱)
+  var slideHeaderRe = /(?:^|\n)[\s\u200c\u200f*#•\-\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]*(?:اسلاید|صفحه|پست|slide)[\s\u200c]*(?:شماره[\s\u200c]*)?(?:[۰-۹٠-٩0-9]+|اول|دوم|سوم|چهارم|پنجم|ششم|هفتم|هشتم|نهم|دهم|آخر)(?=[\s\u200c:：\-–—.،,()（«\[]|$)/giu;
   var starts = [];
   var m;
   while((m = slideHeaderRe.exec(text)) !== null){
@@ -5670,8 +5873,22 @@ function parseDirectSlides(rawText, opts){
   } else if(/\n\s*[-–—*=]{3,}\s*\n/.test(text)){
     blocks = text.split(/\n\s*[-–—*=]{3,}\s*\n/).map(function(b){ return b.trim(); }).filter(Boolean);
   } else {
-    var paras = text.split(/\n\s*\n+/).map(function(b){ return b.trim(); }).filter(Boolean);
-    blocks = paras.length >= 2 ? paras : [text];
+    // Check numbered blocks like "۱." or "1)" at line start
+    var numRe = /(?:^|\n)\s*(?:[*#•\-\s]*)(?:[۱-۹1-9]|۱۰|10)[\.\)）\-–—:：]\s+/g;
+    var nStarts = [], nm;
+    while((nm = numRe.exec(text)) !== null){
+      nStarts.push(nm.index + (nm[0].charAt(0) === "\n" ? 1 : 0));
+    }
+    if(nStarts.length >= 2){
+      for(var j = 0; j < nStarts.length; j++){
+        var nEnd = (j + 1 < nStarts.length) ? nStarts[j + 1] : text.length;
+        var nChunk = text.slice(nStarts[j], nEnd).trim();
+        if(nChunk) blocks.push(nChunk);
+      }
+    } else {
+      var paras = text.split(/\n\s*\n+/).map(function(b){ return b.trim(); }).filter(Boolean);
+      blocks = paras.length >= 2 ? paras : [text];
+    }
   }
 
   var truncated = blocks.length > AI_MAX_SLIDES;
@@ -5686,8 +5903,8 @@ function parseDirectSlides(rawText, opts){
     var title = "";
     var bodyParts = [];
 
-    // Strip leading "اسلاید ۱" etc.
-    var leadRe = /^(?:اسلاید|صفحه|پست|slide)\s*(?:شماره\s*)?(?:[۰-۹٠-٩0-9]+|اول|دوم|سوم|چهارم|پنجم|ششم|هفتم|هشتم|نهم|دهم|آخر)\s*[:：\-–—.]?\s*/iu;
+    // Strip leading "اسلاید ۱" or "۱." etc.
+    var leadRe = /^(?:(?:اسلاید|صفحه|پست|slide)[\s\u200c]*(?:شماره[\s\u200c]*)?(?:[۰-۹٠-٩0-9]+|اول|دوم|سوم|چهارم|پنجم|ششم|هفتم|هشتم|نهم|دهم|آخر)|(?:[۱-۹1-9]|۱۰|10)[\.\)）])[\s\u200c]*[:：\-–—.]?[\s\u200c]*/iu;
     var afterLead = first.replace(leadRe, "").trim();
 
     // Extract optional parenthetical kicker like (کاور – قلاب) or (امکانات متنی و فایلی)
@@ -5701,7 +5918,7 @@ function parseDirectSlides(rawText, opts){
     }
 
     // Check if inline subtitle marker exists on the same line
-    var subRe = /(?:^|\s)(?:زیر\s*تیتر|توضیح\s*کوتاه|سابتایتل|subtitle)\s*[:：]\s*/iu;
+    var subRe = /(?:^|\s)(?:زیر[\s\u200c]*تیتر|توضیح[\s\u200c]*کوتاه|سابتایتل|subtitle)[\s\u200c]*[:：]\s*/iu;
     var subMatch = subRe.exec(afterLead);
     if(subMatch){
       var beforeSub = afterLead.slice(0, subMatch.index).trim();
@@ -5711,7 +5928,7 @@ function parseDirectSlides(rawText, opts){
     }
 
     // Strip title label prefix like "تیتر بزرگ:" or "تیتر:" or "عنوان:"
-    var titleLblRe = /^(?:تیتر\s*بزرگ|تیتر\s*اصلی|تیتر\s*کوتاه|تیتر|عنوان|سرتیتر|title)\s*[:：]\s*/iu;
+    var titleLblRe = /^(?:تیتر[\s\u200c]*بزرگ|تیتر[\s\u200c]*اصلی|تیتر[\s\u200c]*کوتاه|تیتر|عنوان|سرتیتر|title)[\s\u200c]*[:：]\s*/iu;
     if(titleLblRe.test(afterLead)){
       title = afterLead.replace(titleLblRe, "").trim();
     } else if(afterLead){
@@ -5743,7 +5960,7 @@ function parseDirectSlides(rawText, opts){
     // Process remaining lines (strip structural labels like زیرتیتر: / متن: / فراخوان (CTA):)
     restLines.forEach(function(ln){
       var cleaned = ln
-        .replace(/^(?:زیر\s*تیتر|متن\s*اصلی|متن\s*بدنه|متن|توضیح|بدنه|فراخوان\s*(?:\(\s*CTA\s*\))?|دعوت\s*به\s*اقدام|CTA)\s*[:：]\s*/iu, "")
+        .replace(/^(?:زیر[\s\u200c]*تیتر|متن[\s\u200c]*اصلی|متن[\s\u200c]*بدنه|متن|توضیح|بدنه|فراخوان\s*(?:\(\s*CTA\s*\))?|دعوت[\s\u200c]*به[\s\u200c]*اقدام|CTA)[\s\u200c]*[:：]\s*/iu, "")
         .replace(/^[•\-–—*]\s+/, "")
         .trim();
       if(cleaned) bodyParts.push(cleaned);
@@ -6320,6 +6537,7 @@ $("ai-build").addEventListener("click",function(){
   });
   aiMediaQueue.length=0;
   renderAiMediaQueue();
+  if(typeof pushHistory==="function") pushHistory();
   CAROUSELS.push({
     id:"ai-"+Date.now(),
     name:title.length>30 ? title.slice(0,30)+"…" : title,
@@ -6330,10 +6548,11 @@ $("ai-build").addEventListener("click",function(){
   });
   renderCarouselButtons();
   setCarousel(CAROUSELS.length-1);
+  if(typeof scheduleSave==="function") scheduleSave();
   hydrateSmartCarouselMedia(slides,sub);
-  setAiStatus("کاروسل روی تمپلت «"+(tpl?tpl.name:"هوشمند")+"» ساخته شد.","ok");
+  setAiStatus("کاروسل "+faNum(slides.length)+" اسلایده روی تمپلت «"+(tpl?tpl.name:"هوشمند")+"» ساخته شد.","ok");
   closePanel();
-  showToast("کاروسل روی تمپلت "+(tpl?tpl.name:"انتخاب‌شده")+" ساخته شد");
+  showToast("کاروسل "+faNum(slides.length)+" اسلایده ساخته شد");
 });
 $("ai-analyze").addEventListener("click",function(){
   var text=$("ai-text").value.trim();
@@ -6343,7 +6562,7 @@ $("ai-analyze").addEventListener("click",function(){
     return;
   }
   if(!key){
-    setAiStatus("کلید API جمینای خالیه؛ کلید رو وارد کن تا تحلیل انجام بشه.","err");
+    if($("acc-ai-settings")) $("acc-ai-settings").open=true; setAiStatus("کلید API جمینای خالیه؛ کلید رو وارد کن تا تحلیل انجام بشه.","err");
     return;
   }
   saveAiKey(key);
@@ -6351,12 +6570,64 @@ $("ai-analyze").addEventListener("click",function(){
   btn.disabled=true;
   btn.textContent="در حال تحلیل...";
   setAiStatus("جمینای داره متن رو تحلیل می‌کنه...");
+  var reqCnt = $("ai-count") ? $("ai-count").value : "auto";
+  var fixedN = detectRequestedSlideCount(text, reqCnt);
+  var genCfg = {responseMimeType:"application/json"};
+  if(fixedN){
+    genCfg.responseSchema = {
+      type:"OBJECT",
+      required:["title","slides"],
+      properties:{
+        title:{type:"STRING"},
+        caption:{type:"STRING"},
+        subject:{
+          type:"OBJECT",
+          properties:{
+            type:{type:"STRING"},
+            nameFa:{type:"STRING"},
+            nameEn:{type:"STRING"},
+            brandSlug:{type:"STRING"},
+            bgWord:{type:"STRING"}
+          }
+        },
+        slides:{
+          type:"ARRAY",
+          minItems:fixedN,
+          maxItems:fixedN,
+          items:{
+            type:"OBJECT",
+            required:["kind","title","body"],
+            properties:{
+              n:{type:"INTEGER"},
+              kind:{type:"STRING"},
+              kicker:{type:"STRING"},
+              title:{type:"STRING"},
+              body:{type:"STRING"},
+              visual:{
+                type:"OBJECT",
+                properties:{
+                  type:{type:"STRING"},
+                  heroMode:{type:"STRING"},
+                  symbol:{type:"STRING"},
+                  keyword:{type:"STRING"},
+                  badge:{type:"STRING"},
+                  imageQuery:{type:"STRING"},
+                  accent:{type:"STRING"},
+                  layout:{type:"STRING"}
+                }
+              }
+            }
+          }
+        }
+      }
+    };
+  }
   fetch("https://generativelanguage.googleapis.com/v1beta/models/"+AI_MODEL+":generateContent",{
     method:"POST",
     headers:{"Content-Type":"application/json","x-goog-api-key":key},
     body:JSON.stringify({
-      contents:[{parts:[{text:buildAiPrompt(text, $("ai-count") ? $("ai-count").value : "auto")}]}],
-      generationConfig:{responseMimeType:"application/json"}
+      contents:[{parts:[{text:buildAiPrompt(text, reqCnt)}]}],
+      generationConfig:genCfg
     })
   }).catch(function(){
     var ne=new Error("net"); ne.isNet=true; throw ne;
@@ -6432,7 +6703,7 @@ var PANEL_TITLES={
   shapes:"عناصر/شکل‌ها", background:"پس‌زمینه", brand:"برند",
   style:"رنگ/استایل", download:"دانلود"
 };
-var MORE_PANELS=["fonts","carousels","icons","shapes","background","brand","style","download"];
+var MORE_PANELS=["slides","fonts","carousels","icons","shapes","background","brand","style","download"];
 var currentPanel=null;
 var toastTimer=null;
 function showToast(msg){
@@ -6457,7 +6728,7 @@ function openPanel(id){
     b.setAttribute("aria-pressed", b.dataset.tool===activeBar ? "true" : "false");
   });
   $("panel-body").scrollTop=0;
-  if(id==="ai"){ restoreAiKey(); syncAiTemplateSelect(); }
+  if(id==="ai"){ restoreAiKey(); syncAiTemplateSelect(); if($("acc-ai-settings")) $("acc-ai-settings").open=!storedAiKey(); }
   if(id==="templates") renderTemplateCards();
   if(id==="fonts") syncFontControls();
   if(id==="background") syncBgControls();
@@ -6896,7 +7167,7 @@ ensureFonts().then(function(){ render(); renderTemplateCards(); });
 
 /* ---------- quick access: top bar, slide navigator, arrow keys ---------- */
 MORE_PANELS=MORE_PANELS.filter(function(p){ return p!=="download"; });
-$("top-ai").addEventListener("click",function(){ openPanel("ai"); });
+if($("top-ai")) $("top-ai").addEventListener("click",function(){ openPanel("ai"); });
 $("top-dl").addEventListener("click",function(){ openPanel("download"); });
 function goSlide(i){
   if(i<0||i>=state.slides.length) return;
