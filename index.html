@@ -474,6 +474,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
   .top-btn.ai-quick span{display:inline}
   .brand span{display:none}
 }
+
+.vid-stage-bar{flex:none;display:flex;align-items:center;justify-content:center;gap:8px}
+.vid-pill{min-height:36px;padding:5px 14px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);font-size:12.5px;font-weight:800;
+  display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(16,42,80,.12)}
+.vid-pill.warn{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;border-color:transparent}
+.vid-pill:active{transform:scale(.96)}
+.sheet-item video{display:block;width:min(100%,340px);height:auto;margin:0 auto 12px;border-radius:14px;box-shadow:var(--shadow);background:#000}
 </style>
 </head>
 <body>
@@ -490,6 +498,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
   <main class="stage-wrap" aria-label="پیش‌نمایش اسلاید">
     <div class="canvas-box">
       <canvas id="cv" width="1080" height="1440" aria-label="پیش‌نمایش اسلاید"></canvas>
+    </div>
+    <div class="vid-stage-bar" id="vid-stage-bar" hidden>
+      <button type="button" class="vid-pill" id="stage-vid-play">❚❚ توقف</button>
+      <button type="button" class="vid-pill" id="stage-vid-mute">🔊 صدا روشن</button>
     </div>
     <div class="navrow">
       <button type="button" class="nav-arrow" id="nav-prev" aria-label="اسلاید قبلی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
@@ -817,6 +829,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-off
             <div id="video-tools" hidden style="margin-bottom:14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)">
               <div class="btnrow" style="margin-bottom:10px">
                 <button type="button" class="btn primary" id="btn-vid-toggle">توقف ویدیو</button>
+                <button type="button" class="btn" id="btn-vid-mute">🔊 صدا روشن</button>
                 <button type="button" class="btn" id="btn-vid-export">خروجی ویدیو</button>
               </div>
               <label class="f" style="margin-bottom:0"><span class="range-head">انتخاب فریم ویدیو <output id="out-vidtime">۰.۰ ثانیه</output></span>
@@ -4227,7 +4240,8 @@ function draw(ctx,W,H,sl,index,total,preview,scale){
 var cv=$("cv"), ctx=cv.getContext("2d");
 function render(){
   var f=FORMATS[state.format] || FORMATS["34"];
-  cv.width=f.w; cv.height=f.h;
+  if(cv.width!==f.w) cv.width=f.w;
+  if(cv.height!==f.h) cv.height=f.h;
   var sl=slide();
   if(!sl) return;
   cv.className=f.cls+(hasSlideMedia(sl)?" has-img":"")+((sl.elements||[]).length?" has-el":"");
@@ -4610,15 +4624,237 @@ function ensureVideoLoop(){
     stopVideoLoop();
   }
 }
+function pauseOtherSlideVideos(){
+  var active=slide();
+  CAROUSELS.forEach(function(c){
+    (c.slides||[]).forEach(function(s){
+      if(s && s!==active && s.video && !s.video.paused){
+        try{ s.video.pause(); }catch(e){}
+      }
+    });
+  });
+}
+function resumeVideoAudioCtx(vid){
+  if(vid && vid._audioCtx && vid._audioCtx.state==="suspended"){
+    vid._audioCtx.resume().catch(function(){});
+  }
+}
+function tryPlayWithSound(vid, silentFallback){
+  if(!vid) return Promise.resolve();
+  resumeVideoAudioCtx(vid);
+  vid.muted=false;
+  vid.removeAttribute("muted");
+  vid.volume=1;
+  return vid.play().then(function(){
+    syncMediaFitUI();
+  }).catch(function(){
+    if(silentFallback){
+      vid.muted=true;
+      return vid.play().then(function(){
+        syncMediaFitUI();
+      }).catch(function(){ syncMediaFitUI(); });
+    }
+    syncMediaFitUI();
+  });
+}
+function getVideoAudioTracks(vid){
+  var tracks=[];
+  if(!vid) return tracks;
+  try{
+    var AC=window.AudioContext || window.webkitAudioContext;
+    if(AC){
+      if(!vid._audioCtx){
+        var ac=new AC();
+        var srcNode=ac.createMediaElementSource(vid);
+        var destNode=ac.createMediaStreamDestination();
+        srcNode.connect(destNode);
+        srcNode.connect(ac.destination);
+        vid._audioCtx=ac;
+        vid._audioSrc=srcNode;
+        vid._audioDest=destNode;
+      }
+      if(vid._audioCtx.state==="suspended"){
+        vid._audioCtx.resume().catch(function(){});
+      }
+      tracks=vid._audioDest.stream.getAudioTracks();
+    }
+  }catch(err){}
+  if(!tracks.length){
+    try{
+      var vs=vid.captureStream ? vid.captureStream() : (vid.mozCaptureStream ? vid.mozCaptureStream() : null);
+      if(vs) tracks=vs.getAudioTracks();
+    }catch(err2){}
+  }
+  return tracks;
+}
+function pickVideoMime(){
+  if(typeof MediaRecorder==="undefined") return "";
+  var mimeTypes=[
+    "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+    "video/mp4;codecs=avc1,mp4a.40.2",
+    "video/mp4",
+    "video/webm;codecs=vp9,opus",
+    "video/webm;codecs=vp8,opus",
+    "video/webm;codecs=vp9",
+    "video/webm"
+  ];
+  for(var mi=0;mi<mimeTypes.length;mi++){
+    try{
+      if(MediaRecorder.isTypeSupported(mimeTypes[mi])) return mimeTypes[mi];
+    }catch(e){}
+  }
+  return "";
+}
+function renderSlideVideoBlob(i, onProgress){
+  return Promise.all([ensureFonts(), ensureSlideImages(i)]).then(function(){
+    var sl=state.slides[i];
+    if(!sl || !sl.video) throw new Error("این اسلاید ویدیو نداره");
+    if(typeof MediaRecorder==="undefined") throw new Error("مرورگر این دستگاه ضبط ویدیو رو پشتیبانی نمی‌کنه");
+    var f=FORMATS[state.format] || FORMATS["34"];
+    var recCv=document.createElement("canvas");
+    recCv.width=f.w; recCv.height=f.h;
+    recCv.style.cssText="position:fixed;left:-9999px;top:-9999px;width:2px;height:2px;opacity:0.01;pointer-events:none;";
+    document.body.appendChild(recCv);
+    if(!recCv.captureStream){
+      recCv.remove();
+      throw new Error("مرورگر این دستگاه خروجی ویدیو مستقیم رو پشتیبانی نمی‌کنه");
+    }
+    var rctx=recCv.getContext("2d");
+    var vid=sl.video;
+    var wasPaused=vid.paused;
+    var wasMuted=vid.muted;
+    var wasLoop=vid.loop;
+    var prevTime=vid.currentTime;
+
+    pauseOtherSlideVideos();
+    vid.loop=false;
+    vid.muted=false;
+    vid.removeAttribute("muted");
+    vid.volume=1;
+
+    var chosenMime=pickVideoMime();
+    var ext=(chosenMime && chosenMime.indexOf("mp4")!==-1) ? "mp4" : "webm";
+    var finalMime=chosenMime || (ext==="mp4" ? "video/mp4" : "video/webm");
+
+    var canvasStream=recCv.captureStream(30);
+    var combined=new MediaStream();
+    canvasStream.getVideoTracks().forEach(function(t){ combined.addTrack(t); });
+    var audioTracks=getVideoAudioTracks(vid);
+    audioTracks.forEach(function(t){ combined.addTrack(t); });
+
+    var opts={videoBitsPerSecond:5000000, audioBitsPerSecond:128000};
+    if(chosenMime) opts.mimeType=chosenMime;
+    var rec;
+    try{ rec=new MediaRecorder(combined, opts); }
+    catch(e1){ rec=chosenMime ? new MediaRecorder(combined, {mimeType:chosenMime}) : new MediaRecorder(combined); }
+
+    var chunks=[];
+    rec.ondataavailable=function(ev){ if(ev.data && ev.data.size) chunks.push(ev.data); };
+
+    return new Promise(function(resolve, reject){
+      var rafId=0, done=false, stopTimer=null;
+      var durSec=(vid.duration && isFinite(vid.duration) && vid.duration>0) ? vid.duration : 5;
+      var maxMs=Math.min(60000, Math.max(2000, Math.round(durSec*1000)));
+      var startTs=0;
+
+      function cleanup(){
+        if(rafId){ cancelAnimationFrame(rafId); rafId=0; }
+        clearTimeout(stopTimer);
+        vid.removeEventListener("ended", onEnded);
+        try{ canvasStream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
+        try{ recCv.remove(); }catch(e){}
+        vid.loop=wasLoop;
+        vid.muted=wasMuted;
+        try{ vid.currentTime=prevTime; }catch(e){}
+        if(wasPaused){ try{ vid.pause(); }catch(e){} }
+        else { vid.play().catch(function(){}); }
+        syncMediaFitUI(); render();
+      }
+      function finishStop(){
+        if(done) return;
+        done=true;
+        if(rec.state==="recording"){
+          try{ rec.stop(); }catch(e){ cleanup(); reject(e); }
+        }
+      }
+      function onEnded(){ finishStop(); }
+      vid.addEventListener("ended", onEnded);
+
+      rec.onerror=function(ev){
+        cleanup();
+        reject(new Error("خطا در ضبط ویدیو"));
+      };
+      rec.onstop=function(){
+        cleanup();
+        var blob=new Blob(chunks, {type:finalMime});
+        if(!blob || !blob.size){ reject(new Error("فایل ویدیو خالی ساخته شد")); return; }
+        resolve({blob:blob, ext:ext, mime:finalMime, isVideo:true});
+      };
+
+      function drawFrame(){
+        try{
+          draw(rctx, f.w, f.h, sl, i, state.slides.length, false, 1);
+        }catch(e){}
+        if(onProgress && startTs){
+          var pct=Math.min(0.99, (Date.now()-startTs)/maxMs);
+          onProgress(pct);
+        }
+        if(!done && rec.state==="recording"){
+          rafId=requestAnimationFrame(drawFrame);
+        }
+      }
+
+      var started=false;
+      function startRec(){
+        if(started) return;
+        started=true;
+        draw(rctx, f.w, f.h, sl, i, state.slides.length, false, 1);
+        vid.play().then(function(){
+          startTs=Date.now();
+          rec.start(200);
+          rafId=requestAnimationFrame(drawFrame);
+          stopTimer=setTimeout(finishStop, maxMs+350);
+        }).catch(function(){
+          cleanup();
+          reject(new Error("پخش ویدیو برای ضبط ممکن نشد"));
+        });
+      }
+
+      if(Math.abs(vid.currentTime)>0.05){
+        var onSeek=function(){ vid.removeEventListener("seeked", onSeek); startRec(); };
+        vid.addEventListener("seeked", onSeek);
+        try{ vid.currentTime=0; }catch(e){ vid.removeEventListener("seeked", onSeek); startRec(); }
+        setTimeout(function(){ vid.removeEventListener("seeked", onSeek); startRec(); }, 500);
+      } else {
+        startRec();
+      }
+    });
+  });
+}
 function clearSlideVideo(sl){
   if(sl && sl.video){
     try{ sl.video.pause(); }catch(e){}
+    if(sl.video._audioCtx){
+      try{ sl.video._audioCtx.close(); }catch(e){}
+      sl.video._audioCtx=null; sl.video._audioSrc=null; sl.video._audioDest=null;
+    }
     if(sl.videoUrl){ try{ URL.revokeObjectURL(sl.videoUrl); }catch(e){} sl.videoUrl=null; }
     sl.video=null;
   }
   stopVideoLoop();
 }
+function syncDownloadCardLabels(){
+  var sl=slide();
+  var hasVid=!!(sl && sl.video);
+  var oneBtn=document.querySelector('[data-dl="one"]');
+  if(oneBtn){
+    var b=oneBtn.querySelector("b"), sm=oneBtn.querySelector("small");
+    if(b) b.textContent=hasVid ? "این اسلاید (ویدیو با صدا)" : "این اسلاید";
+    if(sm) sm.textContent=hasVid ? "خروجی ویدیو همراه با قاب و صدا، آماده‌ی پست" : "یک عکس PNG، آماده‌ی پست";
+  }
+}
 function syncMediaFitUI(){
+  pauseOtherSlideVideos();
   var sl=slide();
   var fit=sl.imgFit||"smart";
   if($("img-fit-mode")){
@@ -4628,10 +4864,21 @@ function syncMediaFitUI(){
   }
   var hasVid=!!(sl && sl.video);
   if($("video-tools")) $("video-tools").hidden=!hasVid;
-  if(hasVid && $("btn-vid-toggle")){
-    $("btn-vid-toggle").textContent=sl.video.paused?"پخش ویدیو":"توقف ویدیو";
+  if($("vid-stage-bar")) $("vid-stage-bar").hidden=!hasVid;
+  syncDownloadCardLabels();
+  if(hasVid){
+    var isPaused=sl.video.paused;
+    var isMuted=sl.video.muted;
+    if($("btn-vid-toggle")) $("btn-vid-toggle").textContent=isPaused?"پخش ویدیو":"توقف ویدیو";
+    if($("stage-vid-play")) $("stage-vid-play").textContent=isPaused?"▶ پخش":"❚❚ توقف";
+    var muteText=isMuted?"🔇 صدا قطع (بزن وصل شه)":"🔊 صدا روشن";
+    if($("btn-vid-mute")) $("btn-vid-mute").textContent=isMuted?"🔇 بی‌صدا":"🔊 صدا روشن";
+    if($("stage-vid-mute")){
+      $("stage-vid-mute").textContent=muteText;
+      $("stage-vid-mute").classList.toggle("warn", isMuted);
+    }
     var dur=sl.video.duration||0;
-    if(dur>0){
+    if(dur>0 && $("in-vidtime")){
       $("in-vidtime").value=Math.round((sl.video.currentTime/dur)*1000);
       $("out-vidtime").textContent=faNum(sl.video.currentTime.toFixed(1))+" ثانیه";
     }
@@ -4639,6 +4886,25 @@ function syncMediaFitUI(){
   } else {
     stopVideoLoop();
   }
+}
+function toggleSlideVideoPlay(){
+  var sl=slide(); if(!sl || !sl.video) return;
+  if(sl.video.paused){
+    tryPlayWithSound(sl.video, true);
+  } else {
+    sl.video.pause(); syncMediaFitUI(); render();
+  }
+}
+function toggleSlideVideoMute(){
+  var sl=slide(); if(!sl || !sl.video) return;
+  resumeVideoAudioCtx(sl.video);
+  sl.video.muted=!sl.video.muted;
+  if(!sl.video.muted){
+    sl.video.removeAttribute("muted");
+    sl.video.volume=1;
+    if(sl.video.paused) sl.video.play().catch(function(){});
+  }
+  syncMediaFitUI();
 }
 if($("img-fit-mode")){
   $("img-fit-mode").querySelectorAll("button").forEach(function(b){
@@ -4648,66 +4914,24 @@ if($("img-fit-mode")){
     });
   });
 }
-if($("btn-vid-toggle")){
-  $("btn-vid-toggle").addEventListener("click",function(){
-    var sl=slide(); if(!sl.video) return;
-    if(sl.video.paused){
-      sl.video.play().then(function(){ syncMediaFitUI(); }).catch(function(){});
-    } else {
-      sl.video.pause(); syncMediaFitUI(); render();
-    }
-  });
-}
+if($("btn-vid-toggle")) $("btn-vid-toggle").addEventListener("click", toggleSlideVideoPlay);
+if($("stage-vid-play")) $("stage-vid-play").addEventListener("click", toggleSlideVideoPlay);
+if($("btn-vid-mute")) $("btn-vid-mute").addEventListener("click", toggleSlideVideoMute);
+if($("stage-vid-mute")) $("stage-vid-mute").addEventListener("click", toggleSlideVideoMute);
 if($("in-vidtime")){
   $("in-vidtime").addEventListener("input",function(e){
     var sl=slide(); if(!sl.video || !sl.video.duration) return;
     sl.video.pause();
     sl.video.currentTime=(+e.target.value/1000)*sl.video.duration;
     $("out-vidtime").textContent=faNum(sl.video.currentTime.toFixed(1))+" ثانیه";
-    $("btn-vid-toggle").textContent="پخش ویدیو";
+    syncMediaFitUI();
   });
 }
 if($("btn-vid-export")){
   $("btn-vid-export").addEventListener("click",function(){
     var sl=slide();
     if(!sl.video){ showToast("این اسلاید ویدیو نداره"); return; }
-    if(!cv.captureStream || typeof MediaRecorder==="undefined"){
-      showToast("مرورگر این دستگاه خروجی ویدیو مستقیم رو پشتیبانی نمی‌کنه؛ از دانلود عکس استفاده کن");
-      return;
-    }
-    var btn=$("btn-vid-export");
-    btn.disabled=true; btn.textContent="در حال ضبط...";
-    showToast("در حال آماده‌سازی ویدیو متناسب با قالب...");
-    var mimeTypes=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"];
-    var chosenMime="";
-    for(var mi=0;mi<mimeTypes.length;mi++){
-      if(MediaRecorder.isTypeSupported(mimeTypes[mi])){ chosenMime=mimeTypes[mi]; break; }
-    }
-    var stream=cv.captureStream(30);
-    var rec=chosenMime ? new MediaRecorder(stream,{mimeType:chosenMime,videoBitsPerSecond:6000000}) : new MediaRecorder(stream);
-    var chunks=[];
-    rec.ondataavailable=function(ev){ if(ev.data && ev.data.size) chunks.push(ev.data); };
-    rec.onstop=function(){
-      btn.disabled=false; btn.textContent="خروجی ویدیو";
-      var ext=chosenMime.indexOf("mp4")!==-1?"mp4":"webm";
-      var blob=new Blob(chunks,{type:chosenMime||"video/webm"});
-      var url=URL.createObjectURL(blob);
-      var a=document.createElement("a");
-      a.href=url; a.download="instasho-slide-"+(state.cur+1)+"."+ext;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function(){ URL.revokeObjectURL(url); },15000);
-      showToast("ویدیو با ابعاد دقیق قالب دانلود شد");
-    };
-    var durMs=Math.min(15000, Math.max(2500, Math.round((sl.video.duration||5)*1000)));
-    sl.video.currentTime=0;
-    sl.video.play().then(function(){
-      ensureVideoLoop();
-      rec.start();
-      setTimeout(function(){ if(rec.state==="recording") rec.stop(); }, durMs);
-    }).catch(function(){
-      btn.disabled=false; btn.textContent="خروجی ویدیو";
-      showToast("پخش ویدیو برای ضبط ممکن نشد");
-    });
+    doDownload(false);
   });
 }
 $("in-image").addEventListener("change",function(e){
@@ -4716,16 +4940,17 @@ $("in-image").addEventListener("change",function(e){
   var objUrl=URL.createObjectURL(file);
   if(file.type && file.type.indexOf("video/")===0){
     var vid=document.createElement("video");
-    vid.muted=true; vid.loop=true; vid.playsInline=true; vid.preload="auto";
-    vid.setAttribute("playsinline",""); vid.setAttribute("muted","");
+    vid.muted=false; vid.volume=1; vid.loop=true; vid.playsInline=true; vid.preload="auto";
+    vid.setAttribute("playsinline","");
     vid.onloadeddata=function(){
       var sl=slide();
       clearSlideVideo(sl);
       sl.img=null; sl.video=vid; sl.videoUrl=objUrl;
       sl.imgFit="smart"; sl.imgOpacity=100; sl.imgZoom=100; sl.imgX=0; sl.imgY=0;
-      vid.play().catch(function(){});
-      syncUI(); render();
-      showToast("ویدیو اضافه شد و ابعادش خودکار با قالب تنظیم شد");
+      tryPlayWithSound(vid, true).then(function(){
+        syncUI(); render();
+        showToast(vid.muted ? "ویدیو اضافه شد؛ برای شنیدن صدا روی 🔇 بزن" : "ویدیو با صدا اضافه شد");
+      });
     };
     vid.onseeked=function(){ render(); };
     vid.onerror=function(){ URL.revokeObjectURL(objUrl); showToast("این فایل ویدیو قابل‌خوندن نیست"); };
@@ -4873,8 +5098,8 @@ function ensureSlideImages(i){
   var timeout=new Promise(function(resolve){ setTimeout(resolve,3000); });
   return Promise.race([wait,timeout]);
 }
-function slideFileName(i){
-  return "instasho-"+CAROUSELS[state.carousel].id+"-slide-"+(i+1)+".png";
+function slideFileName(i, ext){
+  return "instasho-"+CAROUSELS[state.carousel].id+"-slide-"+(i+1)+"."+(ext||"png");
 }
 function renderSlideBlob(i){
   return Promise.all([ensureFonts(),ensureSlideImages(i)]).then(function(){
@@ -4897,6 +5122,17 @@ function renderSlideBlob(i){
     return blob;
   });
 }
+function renderSlideExportItem(i, onProgress){
+  var sl=state.slides[i];
+  if(sl && sl.video){
+    return renderSlideVideoBlob(i, onProgress).then(function(res){
+      return {i:i, blob:res.blob, ext:res.ext, mime:res.mime, isVideo:true};
+    });
+  }
+  return renderSlideBlob(i).then(function(blob){
+    return {i:i, blob:blob, ext:"png", mime:"image/png", isVideo:false};
+  });
+}
 var dlUrls=[];
 function closeDownloadSheet(){
   $("dl-sheet").hidden=true;
@@ -4905,18 +5141,29 @@ function closeDownloadSheet(){
 }
 function showDownloadSheet(items){
   closeDownloadSheet();
+  var hasAnyVid=items.some(function(it){ return it.isVideo; });
+  var shTitle=$("dl-sheet").querySelector("h2");
+  if(shTitle) shTitle.textContent=hasAnyVid ? "خروجی آماده‌ست" : "عکس آماده‌ست";
   var box=$("dl-sheet-items"); box.innerHTML="";
   items.forEach(function(item){
-    var name=slideFileName(item.i);
+    var ext=item.ext||"png";
+    var mime=item.mime||"image/png";
+    var name=slideFileName(item.i, ext);
     var url=URL.createObjectURL(item.blob);
     dlUrls.push(url);
     var wrap=document.createElement("div"); wrap.className="sheet-item";
-    var img=document.createElement("img");
-    img.src=url; img.alt="اسلاید "+faNum(item.i+1)+" آماده دانلود";
-    wrap.appendChild(img);
+    if(item.isVideo){
+      var v=document.createElement("video");
+      v.src=url; v.controls=true; v.playsInline=true; v.setAttribute("playsinline","");
+      wrap.appendChild(v);
+    } else {
+      var img=document.createElement("img");
+      img.src=url; img.alt="اسلاید "+faNum(item.i+1)+" آماده دانلود";
+      wrap.appendChild(img);
+    }
     var row=document.createElement("div"); row.className="btnrow";
     var file=null;
-    try{ file=new File([item.blob],name,{type:"image/png"}); }catch(err){}
+    try{ file=new File([item.blob],name,{type:mime}); }catch(err){}
     if(file && navigator.canShare && navigator.canShare({files:[file]})){
       var share=document.createElement("button");
       share.type="button"; share.className="btn primary"; share.textContent="اشتراک‌گذاری و ذخیره";
@@ -4927,7 +5174,7 @@ function showDownloadSheet(items){
     }
     var a=document.createElement("a");
     a.className="btn"; a.href=url; a.download=name; a.target="_blank"; a.rel="noopener";
-    a.textContent="دانلود مستقیم";
+    a.textContent=item.isVideo ? "دانلود مستقیم ویدیو" : "دانلود مستقیم";
     row.appendChild(a);
     wrap.appendChild(row);
     box.appendChild(wrap);
@@ -4946,31 +5193,47 @@ function doDownload(all){
   if(dlBusy) return;
   dlBusy=true;
   var indices=all ? state.slides.map(function(_,i){return i;}) : [state.cur];
-  document.querySelectorAll("[data-dl]").forEach(function(b){ b.disabled=true; });
-  $("dl-note").textContent="در حال ساخت عکس...";
+  document.querySelectorAll("[data-dl],[data-dl2]").forEach(function(b){ b.disabled=true; });
+  if($("btn-vid-export")) $("btn-vid-export").disabled=true;
+  var hasVid=indices.some(function(i){ return !!(state.slides[i] && state.slides[i].video); });
+  if($("dl-prog")){ $("dl-prog").hidden=false; $("dl-bar").style.width="8%"; }
+  $("dl-note").textContent=hasVid ? "در حال ضبط ویدیو همراه با قاب و صدا..." : "در حال ساخت عکس...";
   var items=[], chain=Promise.resolve();
-  indices.forEach(function(i){
+  indices.forEach(function(i, idx){
     chain=chain.then(function(){
-      return renderSlideBlob(i).then(function(blob){ items.push({i:i,blob:blob}); });
+      var sl=state.slides[i];
+      $("dl-note").textContent=(sl && sl.video)
+        ? ("در حال ضبط ویدیوی اسلاید "+faNum(i+1)+" همراه با صدا...")
+        : ("در حال ساخت اسلاید "+faNum(i+1)+"...");
+      return renderSlideExportItem(i, function(pct){
+        if($("dl-bar")){
+          var overall=(idx + pct)/indices.length;
+          $("dl-bar").style.width=Math.max(8, Math.round(overall*100))+"%";
+        }
+      }).then(function(item){
+        items.push(item);
+        if($("dl-bar")) $("dl-bar").style.width=Math.round(((idx+1)/indices.length)*100)+"%";
+      });
     });
   });
   chain.then(function(){
     showDownloadSheet(items);
-    if(!all){
-      /* also try the plain download; the sheet stays as the fallback
-         for in-app browsers that silently block it */
+    if(!all && items[0]){
       var a=document.createElement("a");
-      a.href=dlUrls[0]; a.download=slideFileName(items[0].i);
+      a.href=dlUrls[0]; a.download=slideFileName(items[0].i, items[0].ext);
       document.body.appendChild(a); a.click(); a.remove();
     }
+    var single=items[0];
     $("dl-note").textContent=all
       ? "هر "+faNum(items.length)+" اسلاید آماده‌ست؛ از پنجره بازشده ذخیره‌شون کن."
-      : "عکس اسلاید "+faNum(items[0].i+1)+" آماده‌ست؛ اگه دانلود نشد از پنجره بازشده ذخیره‌ش کن.";
+      : ((single && single.isVideo ? "ویدیوی اسلاید " : "عکس اسلاید ")+faNum(single.i+1)+" آماده‌ست؛ اگه دانلود نشد از پنجره بازشده ذخیره‌ش کن.");
   }).catch(function(err){
-    $("dl-note").textContent="دانلود خراب شد: "+(err && err.message ? err.message : err)+". کیفیت خروجی رو معمولی کن و دوباره بزن.";
+    $("dl-note").textContent="دانلود خراب شد: "+(err && err.message ? err.message : err);
   }).then(function(){
     dlBusy=false;
-    document.querySelectorAll("[data-dl]").forEach(function(b){ b.disabled=false; });
+    document.querySelectorAll("[data-dl],[data-dl2]").forEach(function(b){ b.disabled=false; });
+    if($("btn-vid-export")) $("btn-vid-export").disabled=false;
+    setTimeout(function(){ if($("dl-prog")){ $("dl-prog").hidden=true; $("dl-bar").style.width="0"; } }, 1500);
   });
 }
 document.querySelectorAll("[data-dl]").forEach(function(b){
@@ -5321,8 +5584,8 @@ function loadUserMediaFile(file, cb){
   var objUrl=URL.createObjectURL(file);
   if(file.type && file.type.indexOf("video/")===0){
     var vid=document.createElement("video");
-    vid.muted=true; vid.loop=true; vid.playsInline=true; vid.preload="auto";
-    vid.setAttribute("playsinline",""); vid.setAttribute("muted","");
+    vid.muted=false; vid.volume=1; vid.loop=true; vid.playsInline=true; vid.preload="auto";
+    vid.setAttribute("playsinline","");
     vid.onloadeddata=function(){
       vid.pause();
       cb({kind:"video", video:vid, videoUrl:objUrl, previewUrl:objUrl, name:file.name||"ویدیو"});
@@ -5639,7 +5902,7 @@ $("ai-build").addEventListener("click",function(){
         sl.img=null;
         sl.video=s.media.video;
         sl.videoUrl=s.media.videoUrl;
-        try{ sl.video.play().catch(function(){}); }catch(e){}
+        if(idx===0){ tryPlayWithSound(sl.video, true); } else { try{ sl.video.pause(); }catch(e){} }
       } else {
         sl.img=s.media.img;
         sl.video=null;
@@ -5790,6 +6053,7 @@ function openPanel(id){
   if(id==="fonts") syncFontControls();
   if(id==="background") syncBgControls();
   if(id==="shapes") syncShapeControls();
+  if(id==="download") syncDownloadCardLabels();
 }
 function closePanel(){
   currentPanel=null;
@@ -6296,10 +6560,15 @@ function setProg(done,total){
 }
 function buildAll(){
   var items=[], chain=Promise.resolve(), total=state.slides.length;
-  state.slides.forEach(function(_,i){
+  state.slides.forEach(function(sl,i){
     chain=chain.then(function(){
       setProg(i,total);
-      return renderSlideBlob(i).then(function(blob){ items.push({i:i,blob:blob}); });
+      if(sl && sl.video){
+        $("dl-note").textContent="در حال ضبط ویدیوی اسلاید "+faNum(i+1)+" از "+faNum(total)+" همراه با صدا...";
+      }
+      return renderSlideExportItem(i, function(pct){
+        if($("dl-bar")) $("dl-bar").style.width=Math.round(((i+pct)/total)*100)+"%";
+      }).then(function(item){ items.push(item); });
     });
   });
   return chain.then(function(){ setProg(total,total); return items; });
@@ -6316,7 +6585,7 @@ document.querySelectorAll("[data-dl2]").forEach(function(btn){
     var mode=btn.dataset.dl2;
     buildAll().then(function(items){
       if(mode==="zip"){
-        return Promise.all(items.map(function(it){ return it.blob.arrayBuffer().then(function(b){ return {name:slideFileName(it.i),data:new Uint8Array(b)}; }); }))
+        return Promise.all(items.map(function(it){ return it.blob.arrayBuffer().then(function(b){ return {name:slideFileName(it.i, it.ext),data:new Uint8Array(b)}; }); }))
         .then(function(files){
           var url=URL.createObjectURL(makeZip(files)), a=document.createElement("a");
           a.href=url; a.download="instasho-"+CAROUSELS[state.carousel].id+".zip";
@@ -6325,7 +6594,7 @@ document.querySelectorAll("[data-dl2]").forEach(function(btn){
           finishDl("فایل ZIP آماده شد",true);
         });
       }
-      var files=items.map(function(it){ return new File([it.blob],slideFileName(it.i),{type:"image/png"}); });
+      var files=items.map(function(it){ return new File([it.blob],slideFileName(it.i, it.ext),{type:it.mime||"image/png"}); });
       return navigator.share({files:files,title:"اسلایدها"}).then(function(){ finishDl("ارسال شد",true); })
         .catch(function(e){ if(e&&e.name==="AbortError") finishDl("لغو شد"); else { showDownloadSheet(items); finishDl("اشتراک مستقیم نشد؛ از پنجره ذخیره کن"); } });
     }).catch(function(err){ finishDl("دانلود خراب شد: "+(err&&err.message?err.message:err)); });
